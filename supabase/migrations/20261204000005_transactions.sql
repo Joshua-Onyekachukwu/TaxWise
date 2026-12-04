@@ -32,10 +32,12 @@ CREATE INDEX ix_transactions_upload_id ON public.transactions(upload_id);
 CREATE INDEX ix_transactions_bank_account ON public.transactions(bank_account_id);
 CREATE INDEX ix_transactions_category ON public.transactions(category_id);
 CREATE INDEX ix_transactions_fingerprint ON public.transactions(user_id, fingerprint);
--- Dedup enforcement: same fingerprint cannot be inserted twice for a user
-CREATE UNIQUE INDEX ux_transactions_user_fingerprint
-    ON public.transactions(user_id, fingerprint)
-    WHERE fingerprint IS NOT NULL;
+-- Dedup enforcement: same fingerprint cannot be inserted twice for a user.
+-- UNIQUE (not partial index) so PostgREST upserts can use ON CONFLICT inference.
+-- Multiple NULL fingerprints are allowed (manual entries without fingerprints).
+ALTER TABLE public.transactions
+    ADD CONSTRAINT ux_transactions_user_fingerprint
+    UNIQUE (user_id, fingerprint);
 
 ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 

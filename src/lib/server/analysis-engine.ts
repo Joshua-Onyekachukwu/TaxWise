@@ -1,5 +1,17 @@
 import { KEYWORD_RULES } from "./tax-constants";
 
+// Whole-word/phrase matching so short keywords don't match inside words
+// (e.g. "etf" inside "netflix", "train" inside "training").
+function keywordRegex(keyword: string): RegExp {
+  const escaped = keyword.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i");
+}
+
+const RULE_MATCHERS = KEYWORD_RULES.map(rule => ({
+  rule,
+  regexes: rule.keywords.map(keywordRegex),
+}));
+
 interface CategoryRow {
   id: string;
   name: string;
@@ -59,8 +71,8 @@ export class AnalysisEngine {
       let matched: CategoryRow | undefined;
       let deductible = false;
 
-      for (const rule of KEYWORD_RULES) {
-        if (rule.keywords.some(k => desc.includes(k.toLowerCase()))) {
+      for (const { rule, regexes } of RULE_MATCHERS) {
+        if (regexes.some(re => re.test(desc))) {
           matched = categoryByName.get(rule.category);
           deductible = rule.is_deductible === true;
           break;

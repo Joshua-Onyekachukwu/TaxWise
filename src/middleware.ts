@@ -58,10 +58,12 @@ export async function middleware(request: NextRequest) {
 
 
 
-  // Protect API routes
+  // Protect API routes. Requests carrying a Bearer token are validated by
+  // the route handler itself (cookie-based getUser() doesn't see them).
   if (request.nextUrl.pathname.startsWith('/api/')) {
-    if (!user) {
-      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    const hasBearer = !!request.headers.get('authorization')?.startsWith('Bearer ');
+    if (!user && !hasBearer) {
+      return new NextResponse(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
     }
   }
 
