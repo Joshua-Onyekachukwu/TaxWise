@@ -110,6 +110,29 @@ export function marginalRateFor(taxable: number): number {
   return ANNUAL_BANDS[ANNUAL_BANDS.length - 1].rate;
 }
 
+export interface QuarterlyPayment {
+  quarter: string;
+  period: string;
+  amount: number;
+  dueDate: string; // ISO date — 21st of month following quarter end
+}
+
+/**
+ * Self-employed persons in Nigeria remit PIT quarterly.
+ * Quarters: Q1 Jan–Mar, Q2 Apr–Jun, Q3 Jul–Sep, Q4 Oct–Dec.
+ * Return due ~21st of the month after each quarter ends.
+ */
+export function quarterlyPayments(annualTax: number, year?: number): QuarterlyPayment[] {
+  const y = year ?? new Date().getFullYear();
+  const q = annualTax / 4;
+  return [
+    { quarter: "Q1", period: "Jan – Mar", amount: q, dueDate: `${y}-04-21` },
+    { quarter: "Q2", period: "Apr – Jun", amount: q, dueDate: `${y}-07-21` },
+    { quarter: "Q3", period: "Jul – Sep", amount: q, dueDate: `${y}-10-21` },
+    { quarter: "Q4", period: "Oct – Dec", amount: q, dueDate: `${y + 1}-01-21` },
+  ];
+}
+
 /** Nigerian expense categories that are generally tax-deductible for business. */
 export const DEDUCTIBLE_CATEGORY_KEYWORDS = [
   'internet', 'utilities', 'software', 'subscription', 'office', 'rent (office)',

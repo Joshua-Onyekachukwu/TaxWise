@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { estimateSelfEmployedTax, taxOpportunities } from "@/lib/tax/nigeria";
+import { estimateSelfEmployedTax, taxOpportunities, quarterlyPayments } from "@/lib/tax/nigeria";
 
 interface Tx {
   id: string;
@@ -163,6 +163,18 @@ export default function ReportsPage() {
             <div>
               <p className="text-sm text-gray-500">Effective Rate</p>
               <p className="text-lg font-bold">{(taxEstimate.effectiveRate * 100).toFixed(1)}%</p>
+            </div>
+          </div>
+          <div className="mb-4">
+            <h3 className="text-sm font-semibold mb-2">Quarterly remittance estimate (self-employed)</h3>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+              {quarterlyPayments(taxEstimate.annualTax, parseInt(endDate.slice(0, 4)) || undefined).map(q => (
+                <div key={q.quarter} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-2">
+                  <p className="font-medium">{q.quarter} ({q.period})</p>
+                  <p>₦{q.amount.toLocaleString()}</p>
+                  <p className="text-xs text-gray-500">due {q.dueDate}</p>
+                </div>
+              ))}
             </div>
           </div>
           {opportunities.length > 0 && (
