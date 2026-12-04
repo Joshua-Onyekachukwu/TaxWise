@@ -114,6 +114,9 @@ export class AnalysisEngine {
     let deductibleTotal = 0;
     let uncategorizedCount = 0;
     let duplicateCount = 0;
+    let deductibleAmt = 0;
+    let personalAmt = 0;
+    let uncategorizedAmt = 0;
     const txHashes = new Set<string>();
 
     const byCategory: Record<string, { amount: number; percent: number }> = {};
@@ -134,7 +137,14 @@ export class AnalysisEngine {
         incomeTotal += amount;
       } else {
         expenseTotal += amount;
-        if (tx.is_deductible) deductibleTotal += amount;
+        if (tx.is_deductible) {
+          deductibleTotal += amount;
+          deductibleAmt += amount;
+        } else if (tx.category_id) {
+          personalAmt += amount;
+        } else {
+          uncategorizedAmt += amount;
+        }
 
         if (!byCategory[categoryName]) byCategory[categoryName] = { amount: 0, percent: 0 };
         byCategory[categoryName].amount += amount;
@@ -188,6 +198,11 @@ export class AnalysisEngine {
       top_merchants: topMerchants,
       largest_transactions: largestTransactions,
       uncategorized_count: uncategorizedCount,
+      deductible_breakdown: {
+        deductible: deductibleAmt,
+        personal: personalAmt,
+        review: uncategorizedAmt,
+      },
       quality_flags: {
         possible_duplicates: duplicateCount,
         has_uncategorized: uncategorizedCount > 0,

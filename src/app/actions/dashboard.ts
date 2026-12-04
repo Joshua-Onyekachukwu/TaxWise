@@ -53,12 +53,52 @@ export async function getDashboardStats(accountId?: string) {
 
   const estTaxSaved = aggregatedSummary.deductibleTotal * 0.15;
 
-  // NOTE: The following are simplified and may need more complex aggregation
-  const deductibleSeries = summaries[0]?.by_category ? Object.values(summaries[0].by_category) as number[] : [0,0,0];
-  const spendingOverview = summaries[0]?.top_merchants ? summaries[0].top_merchants as any[] : [];
-  const incomeVsExpense = summaries[0]?.by_month ? Object.entries(summaries[0].by_month).map(([date, data]) => ({ date, ...(data as any) })) : [];
+  // Merge chart data across ALL summaries (was: only first upload)
+  const monthMap = new Map<string, { income: number; expense: number }>();
+  const merchantMap = new Map<string, number>();
+  const breakdown = { deductible: 0, personal: 0, review: 0 };
 
-  const recentTransactions = summaries[0]?.largest_transactions ? [...(summaries[0].largest_transactions as any).income, ...(summaries[0].largest_transactions as any).expense] : [];
+  for (const s of summaries) {
+    const byMonth = (s.by_month || {}) as Record<string, { income: number; expense: number }>;
+    for (const [month, v] of Object.entries(byMonth)) {
+      const cur = monthMap.get(month) || { income: 0, expense: 0 };
+      cur.income += v.income || 0;
+      cur.expense += v.expense || 0;
+      monthMap.set(month, cur);
+    }
+
+    const merchants = (s.top_merchants || []) as { name: string; amount: number }[];
+    for (const m of merchants) {
+      merchantMap.set(m.name, (merchantMap.get(m.name) || 0) + (m.amount || 0));
+    }
+
+    const bd = (s.deductible_breakdown || {}) as Record<string, number>;
+    breakdown.deductible += bd.deductible || 0;
+    breakdown.personal += bd.personal || 0;
+    breakdown.review += bd.review || 0;
+  }
+
+  const breakdownTotal = breakdown.deductible + breakdown.personal + breakdown.review;
+  const deductibleSeries = breakdownTotal > 0
+    ? [
+        Math.round((breakdown.deductible / breakdownTotal) * 100),
+        Math.round((breakdown.personal / breakdownTotal) * 100),
+        Math.round((breakdown.review / breakdownTotal) * 100),
+      ]
+    : [0, 0, 0];
+
+  const spendingOverview = [...merchantMap.entries()]
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 5);
+
+  const incomeVsExpense = [...monthMap.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, v]) => ({ date, income: v.income, expense: v.expense }));
+
+  const recentTransactions = summaries[0]?.largest_transactions
+    ? [...((summaries[0].largest_transactions as any).income || []), ...((summaries[0].largest_transactions as any).expense || [])]
+    : [];
 
   return {
     hasData: true,
