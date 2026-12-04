@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { estimateSelfEmployedTax, taxOpportunities } from "@/lib/tax/nigeria";
 
 interface Tx {
   id: string;
@@ -50,6 +51,31 @@ export default function ReportsPage() {
     const deductible = expenses.filter(t => t.is_deductible).reduce((s, t) => s + Number(t.amount), 0);
     return { income, expenseTotal, deductible, net: income - expenseTotal, count: filtered.length };
   }, [filtered]);
+
+  // Nigerian PIT estimate (self-employed/freelancer model): receipts − deductible expenses
+  const taxEstimate = useMemo(() => {
+    if (summary.income <= 0) return null;
+    return estimateSelfEmployedTax(summary.income, summary.deductible);
+  }, [summary]);
+
+  const opportunities = useMemo(() => {
+    if (!taxEstimate) return [];
+    const uncategorized = filtered.filter(t => t.type === "expense" && !t.category_id);
+    const merchantMap = new Map<string, number>();
+    for (const t of uncategorized) {
+      const key = (t.description || "Unknown").slice(0, 40);
+      merchantMap.set(key, (merchantMap.get(key) || 0) + Number(t.amount));
+    }
+    const topMerchants = [...merchantMap.entries()]
+      .map(([name, amount]) => ({ name, amount }))
+      .sort((a, b) => b.amount - a.amount);
+    return taxOpportunities({
+      taxableIncome: taxEstimate.taxableIncome,
+      uncategorizedExpenseCount: uncategorized.length,
+      deductibleMarked: summary.deductible,
+      topUncategorizedMerchants: topMerchants,
+    });
+  }, [taxEstimate, filtered, summary.deductible]);
 
   const downloadCsv = () => {
     const header = "Date,Description,Type,Category,Amount (NGN),Deductible";
@@ -114,6 +140,51 @@ export default function ReportsPage() {
           </div>
         ))}
       </div>
+
+      {taxEstimate && (
+        <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <h2 className="text-lg font-semibold mb-1">Estimated Tax Position (Nigeria PIT)</h2>
+          <p className="text-xs text-gray-500 mb-4">
+            Based on Finance Act 2023 bands. Estimate only — not tax advice.
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            <div>
+              <p className="text-sm text-gray-500">Taxable Income</p>
+              <p className="text-lg font-bold">₦{taxEstimate.taxableIncome.toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">Est. Annual Tax</p>
+              <p className="text-lg font-bold">₦{taxEstimate.annualTax.toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">Est. Monthly</p>
+              <p className="text-lg font-bold">₦{taxEstimate.monthlyTax.toLocaleString()}</p>
+            </div>
+            <div>
+              <p className="text-sm text-gray-500">Effective Rate</p>
+              <p className="text-lg font-bold">{(taxEstimate.effectiveRate * 100).toFixed(1)}%</p>
+            </div>
+          </div>
+          {opportunities.length > 0 && (
+            <div>
+              <h3 className="text-sm font-semibold mb-2">Ways to reduce your tax</h3>
+              <ul className="space-y-2">
+                {opportunities.map((o, i) => (
+                  <li key={i} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-3">
+                    <span className="font-medium">{o.title}</span>
+                    {o.potentialSaving > 0 && (
+                      <span className="ml-2 text-green-600 font-medium">
+                        ~₦{o.potentialSaving.toLocaleString()} potential saving
+                      </span>
+                    )}
+                    <p className="text-gray-500 mt-0.5">{o.detail}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
         <table className="min-w-full text-sm">
