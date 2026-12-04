@@ -30,10 +30,10 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
       return;
     }
 
-    const { error: insertError } = await supabase.from('accounts').insert({
-      name: accountName,
-      bank: bankName,
-      account_number: accountNumber,
+    const { error: insertError } = await supabase.from('bank_accounts').insert({
+      bank_name: bankName,
+      account_name: accountName,
+      account_number: accountNumber || null,
       user_id: user.id,
     });
 

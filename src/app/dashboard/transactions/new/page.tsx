@@ -35,8 +35,8 @@ const NewTransactionPage = () => {
 
       const { data: cats } = await supabase
         .from('categories')
-        .select('id, name')
-        .eq('user_id', user.id)
+        .select('id, name, type')
+        .or(`user_id.is.null,user_id.eq.${user.id}`)
         .order('name');
       
       if (cats) setCategories(cats);

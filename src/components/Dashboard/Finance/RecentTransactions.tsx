@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import { Skeleton } from '@/components/Layout/Skeleton';
 import Link from "next/link";
 
 interface Transaction {
@@ -62,8 +63,6 @@ const RecentTransactions: React.FC = () => {
     if (tx.is_deductible) return "Deductible";
     return "Personal";
   };
-
-  import { Skeleton } from '@/components/Layout/Skeleton';
 
 // ... (rest of the file)
 

@@ -1,46 +1,150 @@
-'use client';
+"use client";
 
-import React from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+
+interface Tx {
+  id: string;
+  date: string;
+  description: string;
+  amount: number;
+  type: "income" | "expense";
+  is_deductible: boolean;
+  category_id: string | null;
+  categories?: { name: string } | null;
+}
+
+const today = new Date();
+const yearStart = `${today.getFullYear()}-01-01`;
+const todayStr = today.toISOString().split("T")[0];
 
 export default function ReportsPage() {
+  const [transactions, setTransactions] = useState<Tx[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [startDate, setStartDate] = useState(yearStart);
+  const [endDate, setEndDate] = useState(todayStr);
 
-    const handleGenerateReport = () => {
-        // Placeholder for report generation logic
-        alert("Generating report...");
-    }
+  useEffect(() => {
+    const fetchTx = async () => {
+      const supabase = createClient();
+      const { data, error } = await supabase
+        .from("transactions")
+        .select("id, date, description, amount, type, is_deductible, category_id, categories(name)")
+        .order("date", { ascending: false })
+        .limit(10000);
+      if (!error && data) setTransactions(data as unknown as Tx[]);
+      setLoading(false);
+    };
+    fetchTx();
+  }, []);
 
-    return (
-        <div className="p-8">
-            <h1 className="text-2xl font-bold mb-4">Reports</h1>
+  const filtered = useMemo(
+    () => transactions.filter(t => t.date >= startDate && t.date <= endDate),
+    [transactions, startDate, endDate]
+  );
 
-            <div className="p-6 bg-gray-100 rounded-lg">
-                <h2 className="text-lg font-semibold mb-4">Generate Financial Report</h2>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">Start Date</label>
-                        <input type="date" className="mt-1 block w-full p-2 border rounded-md" />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">End Date</label>
-                        <input type="date" className="mt-1 block w-full p-2 border rounded-md" />
-                    </div>
-                    <div>
-                        <label className="block text-sm font-medium text-gray-700">Report Format</label>
-                        <select className="mt-1 block w-full p-2 border rounded-md">
-                            <option>PDF</option>
-                            <option>CSV</option>
-                        </select>
-                    </div>
-                </div>
+  const summary = useMemo(() => {
+    const income = filtered.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
+    const expenses = filtered.filter(t => t.type === "expense");
+    const expenseTotal = expenses.reduce((s, t) => s + Number(t.amount), 0);
+    const deductible = expenses.filter(t => t.is_deductible).reduce((s, t) => s + Number(t.amount), 0);
+    return { income, expenseTotal, deductible, net: income - expenseTotal, count: filtered.length };
+  }, [filtered]);
 
-                <button 
-                    onClick={handleGenerateReport}
-                    className="w-full bg-primary-500 text-white py-3 rounded-md font-medium hover:bg-primary-600 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
-                >
-                    Generate Report
-                </button>
-            </div>
+  const downloadCsv = () => {
+    const header = "Date,Description,Type,Category,Amount (NGN),Deductible";
+    const rows = filtered.map(t => [
+      t.date,
+      `"${(t.description || "").replace(/"/g, '""')}"`,
+      t.type,
+      t.categories?.name || "Uncategorized",
+      Number(t.amount).toFixed(2),
+      t.is_deductible ? "Yes" : "No",
+    ].join(","));
+    const blob = new Blob([[header, ...rows].join("\n")], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `taxwise-report-${startDate}-to-${endDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  if (loading) return <div className="p-8 text-white">Loading transactions…</div>;
+
+  return (
+    <div className="p-8 max-w-5xl mx-auto">
+      <h1 className="text-2xl font-bold mb-6">Reports</h1>
+
+      <div className="p-6 bg-white dark:bg-[#15203c] rounded-lg shadow mb-6 print:hidden">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Start Date</label>
+            <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)}
+              className="mt-1 block w-full p-2 border rounded-md dark:bg-[#0a0e19] dark:border-gray-700 dark:text-white" />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">End Date</label>
+            <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)}
+              className="mt-1 block w-full p-2 border rounded-md dark:bg-[#0a0e19] dark:border-gray-700 dark:text-white" />
+          </div>
+          <div className="flex items-end gap-2">
+            <button onClick={downloadCsv} disabled={filtered.length === 0}
+              className="flex-1 bg-primary-500 text-white py-2 rounded-md font-medium hover:bg-primary-600 disabled:opacity-50">
+              Download CSV
+            </button>
+            <button onClick={() => window.print()}
+              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+              Print
+            </button>
+          </div>
         </div>
-    );
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        {[
+          ["Total Income", summary.income],
+          ["Total Expenses", summary.expenseTotal],
+          ["Net", summary.net],
+          ["Deductibles", summary.deductible],
+        ].map(([label, value]) => (
+          <div key={label as string} className="p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
+            <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
+            <p className="text-xl font-bold">₦{Number(value).toLocaleString()}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
+        <table className="min-w-full text-sm">
+          <thead className="bg-gray-50 dark:bg-[#1a2540]">
+            <tr>
+              <th className="p-3 text-left">Date</th>
+              <th className="p-3 text-left">Description</th>
+              <th className="p-3 text-left">Category</th>
+              <th className="p-3 text-right">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.slice(0, 200).map(t => (
+              <tr key={t.id} className="border-t border-gray-100 dark:border-gray-800">
+                <td className="p-3 whitespace-nowrap">{t.date}</td>
+                <td className="p-3 max-w-xs truncate">{t.description}</td>
+                <td className="p-3">{t.categories?.name || "Uncategorized"}</td>
+                <td className={`p-3 text-right whitespace-nowrap ${t.type === "income" ? "text-green-600" : "text-red-600"}`}>
+                  {t.type === "income" ? "+" : "-"}₦{Number(t.amount).toLocaleString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {filtered.length > 200 && (
+          <p className="p-3 text-sm text-gray-500">Showing first 200 of {filtered.length} transactions. Download CSV for the full report.</p>
+        )}
+        {filtered.length === 0 && (
+          <p className="p-6 text-center text-gray-500">No transactions in this date range.</p>
+        )}
+      </div>
+    </div>
+  );
 }

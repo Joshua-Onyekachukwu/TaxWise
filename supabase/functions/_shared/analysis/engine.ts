@@ -1,4 +1,11 @@
-import { DEFAULT_CATEGORIES, KEYWORD_RULES } from "./constants";
+import { KEYWORD_RULES } from "./constants";
+
+interface CategoryRow {
+  id: string;
+  name: string;
+  type: string;
+  is_deductible: boolean;
+}
 
 export class AnalysisEngine {
   private supabase: any;
@@ -7,88 +14,98 @@ export class AnalysisEngine {
     this.supabase = supabaseClient;
   }
 
-  async ensureCategories(userId: string) {
-    // 1. Check existing categories
-    const { data: existing } = await this.supabase
+  /**
+   * Categorize and summarize all transactions belonging to a single upload.
+   * Categories are system defaults (user_id IS NULL) plus the user's own.
+   */
+  async runAnalysis(uploadId: string, userId: string) {
+    // 1. Fetch categories visible to this user (system + own)
+    const { data: categories, error: catError } = await this.supabase
       .from("categories")
-      .select("name")
-      .eq("user_id", userId);
+      .select("id, name, type, is_deductible")
+      .or(`user_id.is.null,user_id.eq.${userId}`);
 
-    const existingNames = new Set(existing?.map((c: any) => c.name));
-
-    // 2. Filter missing defaults
-    const toInsert = DEFAULT_CATEGORIES
-      .filter(c => !existingNames.has(c.name))
-      .map(c => ({
-        user_id: userId,
-        name: c.name,
-        type: c.type,
-        is_deductible: (c as any).is_deductible || false,
-        is_system_default: true
-      }));
-
-    if (toInsert.length > 0) {
-      const { error } = await this.supabase.from("categories").insert(toInsert);
-      if (error) console.error("Failed to seed categories:", error);
+    if (catError) {
+      console.error("Failed to fetch categories:", catError);
+      return { count: 0, error: catError.message };
     }
-  }
 
-  async runAnalysis(analysisSessionId: string, userId: string) {
-    // 1. Ensure categories exist
-    await this.ensureCategories(userId);
+    const categoryByName = new Map<string, CategoryRow>(
+      (categories || []).map((c: CategoryRow) => [c.name, c])
+    );
+    const uncategorized = categoryByName.get("Uncategorized");
 
-    // 2. Fetch all categories for mapping
-    const { data: categories } = await this.supabase
-      .from("categories")
-      .select("id, name, type, is_deductible") 
-      .eq("user_id", userId);
-    
-    const categoryMap = new Map(categories?.map((c: any) => [c.name, c.id]));
-    const categoryNames = categories?.map((c: any) => c.name) || [];
-
-    // 3. Fetch uploads for the session
-    const { data: uploads } = await this.supabase
-      .from('uploads')
-      .select('id')
-      .eq('analysis_session_id', analysisSessionId);
-
-    if (!uploads || uploads.length === 0) return { count: 0 };
-
-    const uploadIds = uploads.map((u: { id: string }) => u.id);
-
-    // 4. Fetch pending transactions for all uploads in the session
-    const { data: transactions } = await this.supabase
+    // 2. Fetch transactions for this upload
+    const { data: transactions, error: txError } = await this.supabase
       .from("transactions")
-      .select("id, description, date, amount, currency, type")
-      .in("upload_id", uploadIds)
-      .eq("status", "pending_review");
+      .select("id, description, date, amount, type, status")
+      .eq("upload_id", uploadId)
+      .eq("user_id", userId);
 
+    if (txError) {
+      console.error("Failed to fetch transactions:", txError);
+      return { count: 0, error: txError.message };
+    }
     if (!transactions || transactions.length === 0) {
-      await this.generateSummary(analysisSessionId, uploadIds);
+      await this.generateSummary(uploadId, userId);
       return { count: 0 };
     }
 
-    // ... (rest of the analysis logic will be added back here)
-    await this.generateSummary(analysisSessionId, uploadIds);
+    // 3. Categorize each transaction via keyword rules
+    const updates: { id: string; category_id: string | null; is_deductible: boolean; status: string }[] = [];
+
+    for (const tx of transactions) {
+      const desc = (tx.description || "").toLowerCase();
+      let matched: CategoryRow | undefined;
+      let deductible = false;
+
+      for (const rule of KEYWORD_RULES) {
+        if (rule.keywords.some(k => desc.includes(k.toLowerCase()))) {
+          matched = categoryByName.get(rule.category);
+          deductible = rule.is_deductible === true;
+          break;
+        }
+      }
+
+      // Income transactions are never deductible
+      if (tx.type === 'income') deductible = false;
+
+      updates.push({
+        id: tx.id,
+        category_id: matched?.id ?? uncategorized?.id ?? null,
+        is_deductible: deductible,
+        status: 'approved',
+      });
+    }
+
+    // Batch update in chunks to stay within payload limits
+    const CHUNK = 200;
+    for (let i = 0; i < updates.length; i += CHUNK) {
+      const chunk = updates.slice(i, i + CHUNK);
+      // Update individually-grouped: supabase upsert needs all columns; use per-row update via Promise.all
+      await Promise.all(chunk.map(u =>
+        this.supabase
+          .from("transactions")
+          .update({ category_id: u.category_id, is_deductible: u.is_deductible, status: u.status })
+          .eq("id", u.id)
+      ));
+    }
+
+    // 4. Generate summary
+    await this.generateSummary(uploadId, userId);
 
     return { count: transactions.length };
   }
 
-
-  async generateSummary(analysisSessionId: string, uploadIds: string[]) {
-    // Fetch all transactions for this session
+  async generateSummary(uploadId: string, userId: string) {
     const { data: transactions } = await this.supabase
       .from("transactions")
       .select(`
-        amount,
-        type,
-        date,
-        description,
-        is_deductible,
-        category_id,
+        amount, type, date, description, is_deductible, category_id,
         categories (name)
       `)
-      .in("upload_id", uploadIds);
+      .eq("upload_id", uploadId)
+      .eq("user_id", userId);
 
     if (!transactions || transactions.length === 0) return;
 
@@ -98,121 +115,102 @@ export class AnalysisEngine {
     let uncategorizedCount = 0;
     let duplicateCount = 0;
     const txHashes = new Set<string>();
-    
-    const byCategory: Record<string, { amount: number, percent: number }> = {};
-    const byMonth: Record<string, { income: number, expense: number }> = {};
-    const merchantMap: Record<string, { amount: number, count: number }> = {};
 
-    // 1. Aggregation Loop
+    const byCategory: Record<string, { amount: number; percent: number }> = {};
+    const byMonth: Record<string, { income: number; expense: number }> = {};
+    const merchantMap: Record<string, { amount: number; count: number }> = {};
+
     for (const tx of transactions) {
       const amount = Number(tx.amount);
       const categoryName = tx.categories?.name || 'Uncategorized';
-      
-      // Duplicate Check
-      const txHash = `${tx.date}-${amount}-${tx.description}-${tx.type}`;
-      if (txHashes.has(txHash)) {
-          duplicateCount++;
-      } else {
-          txHashes.add(txHash);
-      }
-      
-      if (categoryName === 'Uncategorized') uncategorizedCount++;
 
-      // Income vs Expense
+      const txHash = `${tx.date}-${amount}-${tx.description}-${tx.type}`;
+      if (txHashes.has(txHash)) duplicateCount++;
+      else txHashes.add(txHash);
+
+      if (categoryName === 'Uncategorized' || !tx.category_id) uncategorizedCount++;
+
       if (tx.type === 'income') {
         incomeTotal += amount;
       } else {
         expenseTotal += amount;
-        if (tx.is_deductible) {
-            deductibleTotal += amount;
-        }
+        if (tx.is_deductible) deductibleTotal += amount;
+
+        if (!byCategory[categoryName]) byCategory[categoryName] = { amount: 0, percent: 0 };
+        byCategory[categoryName].amount += amount;
       }
 
-      // By Category (Expenses Only typically, or both? Let's do both but usually charts are expense breakdown)
-      // Let's do breakdown by Type+Category? Or just Category. 
-      // Usually "Spending Breakdown" implies expenses.
-      if (tx.type === 'expense') {
-          if (!byCategory[categoryName]) byCategory[categoryName] = { amount: 0, percent: 0 };
-          byCategory[categoryName].amount += amount;
-      }
-
-      // By Month
-      const month = tx.date.substring(0, 7); // YYYY-MM
+      const month = String(tx.date).substring(0, 7);
       if (!byMonth[month]) byMonth[month] = { income: 0, expense: 0 };
       if (tx.type === 'income') byMonth[month].income += amount;
       else byMonth[month].expense += amount;
 
-      // Top Merchants (Simple heuristics on description)
-      const merchant = tx.description.trim();
-      if (!merchantMap[merchant]) merchantMap[merchant] = { amount: 0, count: 0 };
-      merchantMap[merchant].amount += amount;
-      merchantMap[merchant].count += 1;
+      const merchant = (tx.description || '').trim();
+      if (merchant) {
+        if (!merchantMap[merchant]) merchantMap[merchant] = { amount: 0, count: 0 };
+        merchantMap[merchant].amount += amount;
+        merchantMap[merchant].count += 1;
+      }
     }
 
-    // 2. Post-process
     const netTotal = incomeTotal - expenseTotal;
     const taxableIncome = Math.max(0, incomeTotal - deductibleTotal);
-    // Simplified Tax Estimation (e.g., 15% flat for MVP)
-    const estimatedTax = taxableIncome * 0.15;
+    const estimatedTax = taxableIncome * 0.15; // simplified flat rate for MVP
 
-    // Calculate percentages
     if (expenseTotal > 0) {
-        for (const cat in byCategory) {
-            byCategory[cat].percent = Number(((byCategory[cat].amount / expenseTotal) * 100).toFixed(1));
-        }
+      for (const cat in byCategory) {
+        byCategory[cat].percent = Number(((byCategory[cat].amount / expenseTotal) * 100).toFixed(1));
+      }
     }
 
-    // Top Merchants (Sort and slice)
     const topMerchants = Object.entries(merchantMap)
-        .map(([name, stats]) => ({ name, ...stats }))
-        .sort((a, b) => b.amount - a.amount)
-        .slice(0, 5);
+      .map(([name, stats]) => ({ name, ...stats }))
+      .sort((a, b) => b.amount - a.amount)
+      .slice(0, 5);
 
-    // Largest Transactions
     const sortedTxs = [...transactions].sort((a, b) => Number(b.amount) - Number(a.amount));
     const largestTransactions = {
-        income: sortedTxs.filter(t => t.type === 'income').slice(0, 5),
-        expense: sortedTxs.filter(t => t.type === 'expense').slice(0, 5)
+      income: sortedTxs.filter(t => t.type === 'income').slice(0, 5),
+      expense: sortedTxs.filter(t => t.type === 'expense').slice(0, 5),
     };
 
-    // 3. Insert/Update Summary
     const summaryData = {
-        analysis_session_id: analysisSessionId,
-        income_total: incomeTotal,
-        expense_total: expenseTotal,
-        net_total: netTotal,
-        deductible_total: deductibleTotal,
-        taxable_income: taxableIncome,
-        estimated_tax: estimatedTax,
-        by_category: byCategory,
-        by_month: byMonth,
-        top_merchants: topMerchants,
-        largest_transactions: largestTransactions,
-        uncategorized_count: uncategorizedCount,
-        quality_flags: {
-            possible_duplicates: duplicateCount,
-            has_uncategorized: uncategorizedCount > 0
-        }
+      upload_id: uploadId,
+      user_id: userId,
+      income_total: incomeTotal,
+      expense_total: expenseTotal,
+      net_total: netTotal,
+      deductible_total: deductibleTotal,
+      taxable_income: taxableIncome,
+      estimated_tax: estimatedTax,
+      by_category: byCategory,
+      by_month: byMonth,
+      top_merchants: topMerchants,
+      largest_transactions: largestTransactions,
+      uncategorized_count: uncategorizedCount,
+      quality_flags: {
+        possible_duplicates: duplicateCount,
+        has_uncategorized: uncategorizedCount > 0,
+      },
     };
 
-    // Upsert workaround
     const { data: existingSummary } = await this.supabase
-        .from("upload_summaries")
-        .select("id")
-        .eq("analysis_session_id", analysisSessionId)
-        .maybeSingle();
+      .from("upload_summaries")
+      .select("id")
+      .eq("upload_id", uploadId)
+      .maybeSingle();
 
     if (existingSummary) {
-        const { error } = await this.supabase
-            .from("upload_summaries")
-            .update(summaryData)
-            .eq("id", existingSummary.id);
-         if (error) console.error("Failed to update upload summary:", error);
+      const { error } = await this.supabase
+        .from("upload_summaries")
+        .update(summaryData)
+        .eq("id", existingSummary.id);
+      if (error) console.error("Failed to update upload summary:", error);
     } else {
-        const { error } = await this.supabase
-            .from("upload_summaries")
-            .insert(summaryData);
-         if (error) console.error("Failed to insert upload summary:", error);
+      const { error } = await this.supabase
+        .from("upload_summaries")
+        .insert(summaryData);
+      if (error) console.error("Failed to insert upload summary:", error);
     }
   }
 }

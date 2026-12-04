@@ -8,7 +8,7 @@ import { AccountSelector } from './AccountSelector';
 export const StatementUploader: React.FC = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
-  const [selectedAccountId, setSelectedAccountId] = useState('1');
+  const [selectedAccountId, setSelectedAccountId] = useState('');
 
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -18,6 +18,10 @@ export const StatementUploader: React.FC = () => {
 
   const handleUpload = async () => {
     if (files.length === 0) return;
+    if (!selectedAccountId) {
+      toast.error('Please select a bank account first.');
+      return;
+    }
 
     setIsUploading(true);
     toast.loading('Uploading statements...');

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 interface Account {
     id: string;
-    institution_name: string;
+    bank_name: string;
     account_name: string;
 }
 
@@ -19,7 +19,7 @@ const AccountFilter: React.FC = () => {
     useEffect(() => {
         const fetchAccounts = async () => {
             const supabase = createClient();
-            const { data } = await supabase.from('bank_accounts').select('id, institution_name, account_name');
+            const { data } = await supabase.from('bank_accounts').select('id, bank_name, account_name');
             if (data) setAccounts(data);
         };
         fetchAccounts();
@@ -47,7 +47,7 @@ const AccountFilter: React.FC = () => {
             <option value="">All Accounts</option>
             {accounts.map(acc => (
                 <option key={acc.id} value={acc.id}>
-                    {acc.institution_name} - {acc.account_name}
+                    {acc.bank_name} - {acc.account_name}
                 </option>
             ))}
         </select>

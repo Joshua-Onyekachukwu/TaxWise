@@ -43,7 +43,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
         {/* Right Column: Recent Transactions (Wider) */}
         <div className="xl:col-span-2">
-          <RecentTransactions transactions={data.recentTransactions} />
+          <RecentTransactions />
         </div>
       </div>
     </>

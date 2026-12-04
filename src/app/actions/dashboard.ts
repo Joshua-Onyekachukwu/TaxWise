@@ -22,11 +22,11 @@ export async function getDashboardStats(accountId?: string) {
   // 1. Fetch pre-computed summaries
   let summaryQuery = supabase
     .from("upload_summaries")
-    .select("*, uploads!inner(account_id)")
+    .select("*, uploads!inner(bank_account_id)")
     .eq("user_id", user.id);
 
   if (accountId) {
-    summaryQuery = summaryQuery.eq("uploads.account_id", accountId);
+    summaryQuery = summaryQuery.eq("uploads.bank_account_id", accountId);
   }
 
   const { data: summaries } = await summaryQuery;
