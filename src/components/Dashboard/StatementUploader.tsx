@@ -37,15 +37,17 @@ export const StatementUploader: React.FC = () => {
         throw new Error('No active session');
       }
 
-      const { data, error } = await supabase.functions.invoke('upload-statement', {
-        body: formData,
+      const response = await fetch('/api/upload-statement', {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${session.access_token}`,
         },
+        body: formData,
       });
 
-      if (error) {
-        throw new Error(error.message);
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data?.error || 'Upload failed');
       }
 
       return data;

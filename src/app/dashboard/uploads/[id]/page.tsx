@@ -25,23 +25,28 @@ const UploadDetailsPage: React.FC = () => {
   const handleRunAnalysis = async () => {
     setIsAnalyzing(true);
     try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) throw new Error('Not authenticated');
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Not authenticated');
 
-      const { data, error } = await supabase.functions.invoke('queue-analysis', {
-        body: { uploadId: id, userId: user.id },
+      const response = await fetch("/api/queue-analysis", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ uploadId: id }),
       });
 
-      if (error) throw new Error(error.message);
-      if (data?.success) {
-        // Refresh transaction list
-        const { data: txs } = await supabase
-          .from("transactions")
-          .select("*")
-          .eq("upload_id", id)
-          .order("date", { ascending: false });
-        if (txs) setTransactions(txs);
-      }
+      const data = await response.json();
+      if (!response.ok || !data?.success) throw new Error(data?.error || 'Analysis failed');
+
+      // Refresh transaction list
+      const { data: txs } = await supabase
+        .from("transactions")
+        .select("*")
+        .eq("upload_id", id)
+        .order("date", { ascending: false });
+      if (txs) setTransactions(txs);
     } catch (error) {
       console.error("Analysis Failed:", error);
     } finally {

@@ -1,0 +1,148 @@
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+import { parseCsv } from "@/lib/server/csv-parser";
+import { GenericAdapter } from "@/lib/server/generic-adapter";
+import { NormalizedTransaction } from "@/lib/server/csv-types";
+import { AnalysisEngine } from "@/lib/server/analysis-engine";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
+function admin() {
+  return createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!
+  );
+}
+
+async function fingerprint(tx: NormalizedTransaction, accountId: string, userId: string) {
+  const str = `${tx.date}-${tx.amount}-${tx.description}-${tx.type}-${accountId}-${userId}`;
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const supabase = admin();
+
+    // Auth: require a valid user JWT
+    const authHeader = req.headers.get("authorization") || "";
+    const token = authHeader.replace("Bearer ", "");
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const formData = await req.formData();
+    const accountId = formData.get("accountId") as string | null;
+    const file = formData.get("file") as File | null;
+
+    if (!accountId) return NextResponse.json({ error: "Account ID not provided" }, { status: 400 });
+    if (!file) return NextResponse.json({ error: "File not provided" }, { status: 400 });
+
+    const { data: account } = await supabase
+      .from("bank_accounts")
+      .select("id, user_id")
+      .eq("id", accountId)
+      .single();
+
+    if (!account || account.user_id !== user.id) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    const fileName = file.name || "statement.csv";
+    const fileType = fileName.toLowerCase().endsWith(".pdf") ? "pdf" : "csv";
+    const buffer = await file.arrayBuffer();
+
+    // --- Parse (CSV only for now) ---
+    let parsed: NormalizedTransaction[] = [];
+    let parsingProfile: Record<string, unknown> = {};
+
+    if (fileType === "csv") {
+      const { headers, rows } = parseCsv(new TextDecoder().decode(buffer));
+      if (!headers.length || !rows.length) {
+        return NextResponse.json({ error: "No transactions found in CSV." }, { status: 422 });
+      }
+      const adapter = new GenericAdapter();
+      const mapping = adapter.mapColumns(headers);
+      if (!mapping.date || !mapping.description) {
+        return NextResponse.json({ error: "Could not identify date/description columns." }, { status: 422 });
+      }
+      parsingProfile = { adapter: "generic", mapping };
+      parsed = (await Promise.all(rows.map(r => adapter.parseRow(r, mapping))))
+        .filter(tx => tx.amount > 0 && tx.description);
+    } else {
+      return NextResponse.json({ error: "PDF statements are not supported yet. Please export as CSV." }, { status: 422 });
+    }
+
+    if (!parsed.length) {
+      return NextResponse.json({ error: "No valid transactions extracted." }, { status: 422 });
+    }
+
+    // --- Persist raw file ---
+    const uploadId = crypto.randomUUID();
+    const storagePath = `${user.id}/${uploadId}/${fileName}`;
+    const { error: storageError } = await supabase.storage
+      .from("statements")
+      .upload(storagePath, buffer, { contentType: file.type || "text/csv", upsert: false });
+
+    const { data: upload, error: uploadError } = await supabase
+      .from("uploads")
+      .insert({
+        id: uploadId,
+        user_id: user.id,
+        bank_account_id: accountId,
+        filename: fileName,
+        file_url: storageError ? null : storagePath,
+        file_type: fileType,
+        status: "processing",
+        parsing_profile: parsingProfile,
+      })
+      .select()
+      .single();
+
+    if (uploadError) {
+      return NextResponse.json({ error: "Failed to record upload" }, { status: 500 });
+    }
+
+    // --- Insert transactions (dedup by fingerprint) ---
+    const rowsToInsert = await Promise.all(parsed.map(async tx => ({
+      user_id: user.id,
+      upload_id: upload.id,
+      bank_account_id: accountId,
+      date: tx.date,
+      description: tx.description,
+      amount: tx.amount,
+      type: tx.type,
+      currency: tx.currency || "NGN",
+      source: "upload",
+      status: "pending_review",
+      fingerprint: await fingerprint(tx, accountId, user.id),
+      raw_row: tx.raw_row,
+    })));
+
+    const { error: txError } = await supabase
+      .from("transactions")
+      .upsert(rowsToInsert, { onConflict: "user_id,fingerprint", ignoreDuplicates: true });
+
+    if (txError) {
+      await supabase.from("uploads").update({ status: "failed", error_details: txError.message }).eq("id", upload.id);
+      return NextResponse.json({ error: "Failed to save transactions" }, { status: 500 });
+    }
+
+    // --- Run analysis inline (categorize + summarize) ---
+    try {
+      const engine = new AnalysisEngine(supabase);
+      const result = await engine.runAnalysis(upload.id, user.id);
+      await supabase.from("uploads").update({ status: "completed" }).eq("id", upload.id);
+      return NextResponse.json({ success: true, uploadId: upload.id, count: result.count });
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      await supabase.from("uploads").update({ status: "failed", error_details: `Analysis failed: ${msg}` }).eq("id", upload.id);
+      return NextResponse.json({ error: "Analysis failed", uploadId: upload.id }, { status: 500 });
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
