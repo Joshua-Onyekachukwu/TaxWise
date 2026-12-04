@@ -17,6 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Taxwise – Smart Tax Analysis",
   description: "AI-powered tax analysis and expense tracking for Nigerian freelancers and businesses.",
+  manifest: "/manifest.json",
 };
 
 export default function RootLayout({

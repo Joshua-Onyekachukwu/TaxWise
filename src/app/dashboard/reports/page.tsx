@@ -19,6 +19,11 @@ const today = new Date();
 const yearStart = `${today.getFullYear()}-01-01`;
 const todayStr = today.toISOString().split("T")[0];
 
+function quarterStart(q: number): string {
+  const m = (q - 1) * 3; // 0,3,6,9
+  return `${today.getFullYear()}-${String(m + 1).padStart(2, "0")}-01`;
+}
+
 export default function ReportsPage() {
   const [transactions, setTransactions] = useState<Tx[]>([]);
   const [loading, setLoading] = useState(true);
@@ -96,6 +101,40 @@ export default function ReportsPage() {
     URL.revokeObjectURL(url);
   };
 
+  const downloadAccountantPack = () => {
+    const header = "Date,Description,Type,Category,Deductible,Amount (NGN)";
+    const rows = filtered.map(t => [
+      t.date,
+      `"${(t.description || "").replace(/"/g, '""')}"`,
+      t.type,
+      t.categories?.name || "Uncategorized",
+      t.is_deductible ? "Yes" : "No",
+      Number(t.amount).toFixed(2),
+    ].join(","));
+    const packLines = [
+      "",
+      "TAXWISE ACCOUNTANT PACK",
+      `Period,${startDate} to ${endDate}`,
+      `Transactions,${filtered.length}`,
+      `Total Income,${summary.income.toFixed(2)}`,
+      `Total Expenses,${summary.expenseTotal.toFixed(2)}`,
+      `Deductible Expenses,${summary.deductible.toFixed(2)}`,
+      `Net,${summary.net.toFixed(2)}`,
+      taxEstimate ? `Estimated Annual Tax,${taxEstimate.annualTax.toFixed(2)}` : "",
+      taxEstimate ? `Taxable Income,${taxEstimate.taxableIncome.toFixed(2)}` : "",
+      "",
+      header,
+      ...rows,
+    ].filter(l => l !== undefined).join("\n");
+    const blob = new Blob([packLines], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `taxwise-accountant-pack-${startDate}-to-${endDate}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (loading) return <div className="p-8 text-white">Loading transactions…</div>;
 
   return (
@@ -103,6 +142,20 @@ export default function ReportsPage() {
       <h1 className="text-2xl font-bold mb-6">Reports</h1>
 
       <div className="p-6 bg-white dark:bg-[#15203c] rounded-lg shadow mb-6 print:hidden">
+        <div className="flex flex-wrap gap-2 mb-4">
+          {[
+            ["YTD", `${today.getFullYear()}-01-01`, todayStr],
+            ["Last Quarter", quarterStart(1), todayStr],
+            ["This Year", yearStart, todayStr],
+            ["Last Year", `${today.getFullYear() - 1}-01-01`, `${today.getFullYear() - 1}-12-31`],
+          ].map(([label, s, e]) => (
+            <button key={label as string}
+              onClick={() => { setStartDate(s as string); setEndDate(e as string); }}
+              className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+              {label}
+            </button>
+          ))}
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Start Date</label>
@@ -118,6 +171,11 @@ export default function ReportsPage() {
             <button onClick={downloadCsv} disabled={filtered.length === 0}
               className="flex-1 bg-primary-500 text-white py-2 rounded-md font-medium hover:bg-primary-600 disabled:opacity-50">
               Download CSV
+            </button>
+            <button onClick={downloadAccountantPack} disabled={filtered.length === 0}
+              className="px-4 py-2 border border-primary-500 text-primary-600 dark:text-primary-400 rounded-md hover:bg-primary-50 dark:hover:bg-primary-900/20 disabled:opacity-50"
+              title="CSV with summary header for your accountant">
+              Accountant Pack
             </button>
             <button onClick={() => window.print()}
               className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-[#1a2540]">

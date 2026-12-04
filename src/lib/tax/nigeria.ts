@@ -186,5 +186,11 @@ export function taxOpportunities(input: {
     potentialSaving: Math.min(input.taxableIncome * 0.08, input.taxableIncome) * rate,
   });
 
+  opps.push({
+    title: 'Check input VAT recovery',
+    detail: 'If you are VAT-registered, input VAT on business purchases (software, equipment, professional fees) may be recoverable — separate from PIT deductions.',
+    potentialSaving: 0,
+  });
+
   return opps;
 }

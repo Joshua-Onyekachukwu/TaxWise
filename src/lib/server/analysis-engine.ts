@@ -45,7 +45,24 @@ export class AnalysisEngine {
     const categoryByName = new Map<string, CategoryRow>(
       (categories || []).map((c: CategoryRow) => [c.name, c])
     );
+    const categoryById = new Map<string, CategoryRow>(
+      (categories || []).map((c: CategoryRow) => [c.id, c])
+    );
     const uncategorized = categoryByName.get("Uncategorized");
+
+    // User-defined rules take precedence over built-in keyword rules
+    const { data: userRules } = await this.supabase
+      .from("rules")
+      .select("match_pattern, action_category_id, action_deductible")
+      .eq("user_id", userId);
+
+    const compiledRules = (userRules || [])
+      .filter((r: any) => r.match_pattern && r.action_category_id)
+      .map((r: any) => ({
+        pattern: String(r.match_pattern).toLowerCase(),
+        categoryId: r.action_category_id,
+        deductible: r.action_deductible,
+      }));
 
     // 2. Fetch transactions for this upload
     const { data: transactions, error: txError } = await this.supabase
@@ -68,23 +85,41 @@ export class AnalysisEngine {
 
     for (const tx of transactions) {
       const desc = (tx.description || "").toLowerCase();
-      let matched: CategoryRow | undefined;
+      let categoryId: string | null = null;
       let deductible = false;
+      let matched = false;
 
-      for (const { rule, regexes } of RULE_MATCHERS) {
-        if (regexes.some(re => re.test(desc))) {
-          matched = categoryByName.get(rule.category);
-          deductible = rule.is_deductible === true;
+      // 1. User rules (substring match on description)
+      for (const rule of compiledRules) {
+        if (desc.includes(rule.pattern)) {
+          categoryId = rule.categoryId;
+          const cat = categoryById.get(rule.categoryId);
+          deductible = rule.deductible ?? cat?.is_deductible ?? false;
+          matched = true;
           break;
         }
       }
 
+      // 2. Built-in keyword rules
+      if (!matched) {
+        for (const { rule, regexes } of RULE_MATCHERS) {
+          if (regexes.some(re => re.test(desc))) {
+            const cat = categoryByName.get(rule.category);
+            categoryId = cat?.id ?? null;
+            deductible = rule.is_deductible === true;
+            matched = true;
+            break;
+          }
+        }
+      }
+
+      if (!categoryId) categoryId = uncategorized?.id ?? null;
       // Income transactions are never deductible
       if (tx.type === 'income') deductible = false;
 
       updates.push({
         id: tx.id,
-        category_id: matched?.id ?? uncategorized?.id ?? null,
+        category_id: categoryId,
         is_deductible: deductible,
         status: 'approved',
       });
@@ -103,17 +138,64 @@ export class AnalysisEngine {
       ));
     }
 
-    // 4. Generate summary
+    // 4. Detect transfers between the user's own accounts:
+    //    expense + income pair, same amount, dates within 4 days.
+    await this.detectTransfers(userId, uploadId);
+
+    // 5. Generate summary
     await this.generateSummary(uploadId, userId);
 
     return { count: transactions.length };
+  }
+
+  private async detectTransfers(userId: string, uploadId: string) {
+    // Candidate pool: this upload's transactions + user's other recent transactions
+    const since = new Date(Date.now() - 180 * 864e5).toISOString().split("T")[0];
+    const { data: pool } = await this.supabase
+      .from("transactions")
+      .select("id, amount, type, date, bank_account_id, is_transfer, transfer_match_id")
+      .eq("user_id", userId)
+      .gte("date", since)
+      .eq("is_transfer", false);
+
+    if (!pool || pool.length < 2) return;
+
+    const matched = new Set<string>();
+    const pairs: { a: any; b: any }[] = [];
+
+    for (const tx of pool) {
+      if (matched.has(tx.id) || tx.is_transfer) continue;
+      const days = (d: string) => new Date(d).getTime() / 864e5;
+      const partner = pool.find((o: any) =>
+        !matched.has(o.id) && o.id !== tx.id &&
+        o.type !== tx.type &&
+        Math.abs(Number(o.amount) - Number(tx.amount)) < 0.01 &&
+        Math.abs(days(o.date) - days(tx.date)) <= 4 &&
+        // Transfers happen between DIFFERENT accounts (or manual entries with no account)
+        (o.bank_account_id !== tx.bank_account_id || !o.bank_account_id || !tx.bank_account_id)
+      );
+      if (partner) {
+        pairs.push({ a: tx, b: partner });
+        matched.add(tx.id);
+        matched.add(partner.id);
+      }
+    }
+
+    for (const { a, b } of pairs) {
+      await this.supabase.from("transactions")
+        .update({ is_transfer: true, transfer_match_id: b.id })
+        .eq("id", a.id);
+      await this.supabase.from("transactions")
+        .update({ is_transfer: true, transfer_match_id: a.id })
+        .eq("id", b.id);
+    }
   }
 
   async generateSummary(uploadId: string, userId: string) {
     const { data: transactions } = await this.supabase
       .from("transactions")
       .select(`
-        amount, type, date, description, is_deductible, category_id,
+        amount, type, date, description, is_deductible, is_transfer, category_id,
         categories (name)
       `)
       .eq("upload_id", uploadId)
@@ -136,6 +218,7 @@ export class AnalysisEngine {
     const merchantMap: Record<string, { amount: number; count: number }> = {};
 
     for (const tx of transactions) {
+      if (tx.is_transfer) continue; // internal transfers aren't income/expense
       const amount = Number(tx.amount);
       const categoryName = tx.categories?.name || 'Uncategorized';
 

@@ -74,13 +74,23 @@ const DeductiblesPage: React.FC = () => {
   };
 
   const toggleDeductible = async (transactionId: string, currentStatus: boolean) => {
+    const { data: { user } } = await supabase.auth.getUser();
     const { error } = await supabase
       .from('transactions')
       .update({ is_deductible: !currentStatus })
       .eq('id', transactionId);
 
-    if (error) console.error('Error updating deductible status:', error);
-    else fetchData();
+    if (!error && user) {
+      // Record the review decision for audit trail
+      await supabase.from('deduction_reviews').upsert({
+        transaction_id: transactionId,
+        user_id: user.id,
+        user_decision: !currentStatus ? 'business' : 'personal',
+      }, { onConflict: 'transaction_id' });
+      fetchData();
+    } else if (error) {
+      console.error('Error updating deductible status:', error);
+    }
   };
 
   if (loading) return <div className="p-6 text-gray-900 dark:text-white">Loading...</div>;

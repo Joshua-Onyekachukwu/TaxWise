@@ -4,6 +4,7 @@ import { parseCsv } from "@/lib/server/csv-parser";
 import { GenericAdapter } from "@/lib/server/generic-adapter";
 import { NormalizedTransaction } from "@/lib/server/csv-types";
 import { AnalysisEngine } from "@/lib/server/analysis-engine";
+import { parsePdfText } from "@/lib/server/pdf-parser";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -42,13 +43,14 @@ export async function POST(req: NextRequest) {
 
     const { data: account } = await supabase
       .from("bank_accounts")
-      .select("id, user_id")
+      .select("id, user_id, currency")
       .eq("id", accountId)
       .single();
 
     if (!account || account.user_id !== user.id) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
+    const accountCurrency = account.currency || "NGN";
 
     const fileName = file.name || "statement.csv";
     const fileType = fileName.toLowerCase().endsWith(".pdf") ? "pdf" : "csv";
@@ -72,7 +74,19 @@ export async function POST(req: NextRequest) {
       parsed = (await Promise.all(rows.map(r => adapter.parseRow(r, mapping))))
         .filter(tx => tx.amount > 0 && tx.description);
     } else {
-      return NextResponse.json({ error: "PDF statements are not supported yet. Please export as CSV." }, { status: 422 });
+      // PDF: extract text, then regex-parse transaction lines
+      const { PDFParse } = await import("pdf-parse");
+      const parser = new PDFParse({ data: buffer });
+      const pdfData = await parser.getText();
+      await parser.destroy();
+      parsed = parsePdfText(pdfData.text || "");
+      parsingProfile = { adapter: "pdf-generic" };
+      if (!parsed.length) {
+        return NextResponse.json(
+          { error: "No transactions could be extracted from this PDF. Try a CSV export from your bank." },
+          { status: 422 }
+        );
+      }
     }
 
     if (!parsed.length) {
@@ -114,7 +128,7 @@ export async function POST(req: NextRequest) {
       description: tx.description,
       amount: tx.amount,
       type: tx.type,
-      currency: tx.currency || "NGN",
+      currency: tx.currency || accountCurrency,
       source: "upload",
       status: "pending_review",
       fingerprint: await fingerprint(tx, accountId, user.id),

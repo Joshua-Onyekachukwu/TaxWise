@@ -1,0 +1,12 @@
+{
+  "name": "TAXwise — Nigerian Tax Assistant",
+  "short_name": "TAXwise",
+  "description": "Upload bank statements, auto-categorize transactions, and estimate your Nigerian tax.",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "background_color": "#0a0e19",
+  "theme_color": "#9135E8",
+  "icons": [
+    { "src": "/images/logo-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

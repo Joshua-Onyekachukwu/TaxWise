@@ -13,6 +13,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
   const [accountName, setAccountName] = useState('');
   const [bankName, setBankName] = useState('');
   const [accountNumber, setAccountNumber] = useState('');
+  const [currency, setCurrency] = useState('NGN');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,6 +35,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
       bank_name: bankName,
       account_name: accountName,
       account_number: accountNumber || null,
+      currency,
       user_id: user.id,
     });
 
@@ -68,6 +70,15 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
           <div className="mb-4">
             <label className="block text-white mb-2">Account Number</label>
             <input type="text" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
+          </div>
+          <div className="mb-4">
+            <label className="block text-white mb-2">Currency</label>
+            <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white">
+              <option value="NGN">NGN — Nigerian Naira</option>
+              <option value="USD">USD — US Dollar</option>
+              <option value="GBP">GBP — British Pound</option>
+              <option value="EUR">EUR — Euro</option>
+            </select>
           </div>
           <button type="submit" disabled={isSubmitting} className="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 disabled:bg-gray-500">
             {isSubmitting ? 'Creating...' : 'Create Account'}
