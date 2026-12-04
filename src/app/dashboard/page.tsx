@@ -5,6 +5,7 @@ import SpendingOverview from "@/components/Dashboard/Finance/SpendingOverview";
 import RecentTransactions from "@/components/Dashboard/Finance/RecentTransactions";
 import IncomeVsExpenses from "@/components/Dashboard/Finance/IncomeVsExpenses";
 import DeductibleStatus from "@/components/Dashboard/Finance/DeductibleStatus";
+import TaxDeadlineBanner from "@/components/Dashboard/TaxDeadlineBanner";
 import ActiveEmptyState from "@/components/Dashboard/ActiveEmptyState";
 import { getDashboardStats } from "@/app/actions/dashboard";
 
@@ -20,6 +21,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       {/* 1. Welcome Banner */}
       <WelcomeBanner />
+      <TaxDeadlineBanner />
 
       {/* 2. Financial Stats (Top Cards) */}
       <FinancialStats stats={data.stats} />
