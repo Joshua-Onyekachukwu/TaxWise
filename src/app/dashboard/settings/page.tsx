@@ -33,8 +33,9 @@ const SettingsPage: React.FC = () => {
     // Fetch Categories for Modal
     const { data: catData } = await supabase
       .from("categories")
-      .select("id, name")
-      .eq("user_id", user.id);
+      .select("id, name, is_deductible")
+      .or(`user_id.is.null,user_id.eq.${user.id}`)
+      .order("name");
       
     if (catData) setCategories(catData);
     

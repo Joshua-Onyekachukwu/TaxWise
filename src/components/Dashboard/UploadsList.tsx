@@ -1,14 +1,23 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 
 interface Upload {
   id: string;
-  file_name: string;
+  filename: string;
+  file_type: string;
   status: string;
   created_at: string;
 }
+
+const statusStyles: Record<string, string> = {
+  completed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  processing: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
+  waiting_input: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  failed: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+};
 
 export const UploadsList: React.FC = () => {
   const [uploads, setUploads] = useState<Upload[]>([]);
@@ -19,7 +28,7 @@ export const UploadsList: React.FC = () => {
       const supabase = createClient();
       const { data, error } = await supabase
         .from('uploads')
-        .select('*')
+        .select('id, filename, file_type, status, created_at')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -34,32 +43,47 @@ export const UploadsList: React.FC = () => {
   }, []);
 
   if (loading) {
-    return <div>Loading...</div>;
+    return <div className="p-6 text-gray-900 dark:text-white">Loading...</div>;
   }
 
   return (
-    <div className="p-6 bg-gray-800 rounded-lg">
-      <h2 className="text-xl font-semibold text-white mb-4">Upload History</h2>
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-white">
-          <thead>
-            <tr>
-              <th className="py-2 px-4 border-b border-gray-700">File Name</th>
-              <th className="py-2 px-4 border-b border-gray-700">Status</th>
-              <th className="py-2 px-4 border-b border-gray-700">Uploaded At</th>
-            </tr>
-          </thead>
-          <tbody>
-            {uploads.map(upload => (
-              <tr key={upload.id}>
-                <td className="py-2 px-4 border-b border-gray-700">{upload.file_name}</td>
-                <td className="py-2 px-4 border-b border-gray-700">{upload.status}</td>
-                <td className="py-2 px-4 border-b border-gray-700">{new Date(upload.created_at).toLocaleString()}</td>
+    <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
+      {uploads.length === 0 ? (
+        <div className="p-8 text-center text-gray-500 dark:text-gray-400">
+          No uploads yet. <Link href="/dashboard/uploads/create" className="text-primary-500 hover:underline">Upload your first statement</Link>.
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="min-w-full text-sm">
+            <thead className="bg-gray-50 dark:bg-[#1a2540]">
+              <tr>
+                <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">File Name</th>
+                <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Type</th>
+                <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Status</th>
+                <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Uploaded At</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {uploads.map(upload => (
+                <tr key={upload.id} className="border-t border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-[#1a2540]/50">
+                  <td className="py-3 px-4">
+                    <Link href={`/dashboard/uploads/${upload.id}`} className="text-primary-500 hover:underline font-medium">
+                      {upload.filename}
+                    </Link>
+                  </td>
+                  <td className="py-3 px-4 uppercase text-gray-500 dark:text-gray-400">{upload.file_type}</td>
+                  <td className="py-3 px-4">
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusStyles[upload.status] || 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'}`}>
+                      {upload.status.replace('_', ' ')}
+                    </span>
+                  </td>
+                  <td className="py-3 px-4 text-gray-500 dark:text-gray-400">{new Date(upload.created_at).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </div>
   );
 };

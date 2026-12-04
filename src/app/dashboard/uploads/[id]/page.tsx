@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 interface Transaction {
@@ -16,7 +16,6 @@ interface Transaction {
 }
 
 const UploadDetailsPage: React.FC = () => {
-  const router = useRouter();
   const params = useParams();
   const id = params?.id as string;
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -26,16 +25,22 @@ const UploadDetailsPage: React.FC = () => {
   const handleRunAnalysis = async () => {
     setIsAnalyzing(true);
     try {
-      const response = await fetch("/api/analysis/run", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ uploadId: id }),
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) throw new Error('Not authenticated');
+
+      const { data, error } = await supabase.functions.invoke('queue-analysis', {
+        body: { uploadId: id, userId: user.id },
       });
-      
-      const result = await response.json();
-      if (result.success) {
-        // Refresh data using Next.js router instead of hard reload
-        router.refresh();
+
+      if (error) throw new Error(error.message);
+      if (data?.success) {
+        // Refresh transaction list
+        const { data: txs } = await supabase
+          .from("transactions")
+          .select("*")
+          .eq("upload_id", id)
+          .order("date", { ascending: false });
+        if (txs) setTransactions(txs);
       }
     } catch (error) {
       console.error("Analysis Failed:", error);
