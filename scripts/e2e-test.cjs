@@ -7,7 +7,7 @@ const get = k => env.match(new RegExp(`^${k}=(.*)$`, 'm'))?.[1]?.trim();
 
 const URL = get('NEXT_PUBLIC_SUPABASE_URL');
 const SR = get('SUPABASE_SERVICE_ROLE_KEY');
-const APP = 'http://localhost:3000';
+const APP = process.env.APP_URL || 'http://localhost:3000';
 const EMAIL = `e2e-${Date.now()}@taxwise.test`;
 const PASS = 'TestPass123!';
 
