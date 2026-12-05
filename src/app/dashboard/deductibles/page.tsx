@@ -74,7 +74,7 @@ const DeductiblesPage: React.FC = () => {
   };
 
   const toggleDeductible = async (transactionId: string, currentStatus: boolean) => {
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     const { error } = await supabase
       .from('transactions')
       .update({ is_deductible: !currentStatus })

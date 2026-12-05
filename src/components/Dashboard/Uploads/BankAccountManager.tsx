@@ -37,7 +37,7 @@ export const BankAccountManager: React.FC<BankAccountManagerProps> = ({ selected
   const handleAddAccount = async () => {
     if (!newBankName || !newAccountName) return;
 
-    const { data: { user } } = await supabase.auth.getUser();
+    const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) return;
 
     const { data: newAccount, error } = await supabase

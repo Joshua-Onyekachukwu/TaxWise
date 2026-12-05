@@ -54,7 +54,12 @@ export async function middleware(request: NextRequest) {
     }
   )
 
-  const { data: { user } } = await supabase.auth.getUser()
+  // getSession() reads the JWT from cookies locally — no network call per
+  // request. getUser() would hit the Supabase Auth API on every navigation,
+  // adding hundreds of ms to each page transition. Data access is still
+  // protected by RLS; this is only a routing gate.
+  const { data: { session } } = await supabase.auth.getSession()
+  const user = session?.user ?? null
 
 
 
