@@ -268,7 +268,8 @@ interface Classified {
 function classify(
   rest: string,
   tokens: AmountToken[],
-  columns: AmountColumns | null
+  columns: AmountColumns | null,
+  extraText = ""
 ): Classified | null {
   const nonzero = tokens.filter((t) => t.value > 0 && !isNaN(t.value));
   if (nonzero.length === 0) return null;
@@ -329,11 +330,14 @@ function classify(
   const lineCr = /\bcr\b/i.test(rest);
   const lineDr = /\bdr\b/i.test(rest);
   const desc = cleanDescription(rest, tokens);
+  // extraText carries the description half of a two-line transaction so its
+  // keywords still influence income/expense classification.
+  const keywordText = extraText ? `${desc} ${extraText}` : desc;
 
-  let income = countMatches(INCOME_STRONG_RE, desc) * 3 +
-    countMatches(INCOME_WEAK_RE, desc) + (lineCr ? 3 : 0);
-  let expense = countMatches(EXPENSE_STRONG_RE, desc) * 3 +
-    countMatches(EXPENSE_WEAK_RE, desc) + (lineDr ? 3 : 0);
+  let income = countMatches(INCOME_STRONG_RE, keywordText) * 3 +
+    countMatches(INCOME_WEAK_RE, keywordText) + (lineCr ? 3 : 0);
+  let expense = countMatches(EXPENSE_STRONG_RE, keywordText) * 3 +
+    countMatches(EXPENSE_WEAK_RE, keywordText) + (lineDr ? 3 : 0);
 
   // Parenthesised amounts always mean money out.
   if (nonzero[0].negative) expense += 3;
@@ -426,7 +430,9 @@ function parseStatementText(text: string, dateRe: RegExp): NormalizedTransaction
       orphanDesc = null;
       continue;
     }
-    if (!/[A-Za-z]/.test(line)) continue; // pure numbers / punctuation
+    // Pure numbers/punctuation lines are normally noise — EXCEPT when they
+    // can be the amounts row of a pending two-line transaction.
+    if (!/[A-Za-z]/.test(line) && !pending) continue;
 
     const dateHits = findValidDates(line, dateRe);
     const blanked = blankDateSpans(line, dateHits);
@@ -453,7 +459,7 @@ function parseStatementText(text: string, dateRe: RegExp): NormalizedTransaction
         // Amounts line completing a pending date+description line.
         const own = cleanDescription(blanked, allTokens);
         const desc = [pending.desc, own].filter(Boolean).join(" ").trim();
-        const cls = classify(blanked, allTokens, columns);
+        const cls = classify(blanked, allTokens, columns, pending.desc);
         if (cls && desc.length >= 3 && /[A-Za-z]/.test(desc)) {
           transactions.push({
             date: pending.date,

@@ -13,8 +13,12 @@ import { NormalizedTransaction } from '../../csv-adapters/types';
 
 // Footer markers that end the transaction listing on most Nigerian
 // statements. Everything after the first match is page furniture / totals.
+// NOTE: "opening balance" is deliberately NOT a footer marker — it appears
+// at the TOP of statements, before transactions, and truncating there would
+// drop the entire transaction list. The main parser's SKIP_LINE_RE already
+// filters opening/closing balance lines themselves.
 const FOOTER_RE =
-  /(closing balance|closing avail|end of statement|statement ends|total\s+(debit|credit|transactions?|amount)|grand total|opening\s+balance\s+\d)/i;
+  /(closing balance|closing avail|end of statement|statement ends|total\s+(debit|credit|transactions?|amount)|grand total)/i;
 
 export function extractStatementBody(text: string): string {
   const lines = text.split(/\r?\n|\f/);
