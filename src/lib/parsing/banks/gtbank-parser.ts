@@ -1,59 +1,30 @@
 import { BankStatementParser } from './types';
 import { NormalizedTransaction } from '../../csv-adapters/types';
+import { parseBankStatement } from './utils';
 
+/**
+ * GTBank (Guaranty Trust Bank) statement parser.
+ *
+ * Documented layout:
+ *   DATE | DESCRIPTION | DEBIT | CREDIT | BALANCE
+ * Dates are typically printed as "15-Jan-2024" (dd-Mmm-yyyy) or dd/mm/yyyy.
+ * Debit and credit are separate columns — only one is populated per row —
+ * followed by a running balance. The shared statement parser detects the
+ * column headers and assigns each amount to debit/credit/balance by position.
+ */
 export class GTBankParser implements BankStatementParser {
   bankIdentifier = 'gtbank';
 
-  // A simple regex to check for common GTBank statement headers.
-  compatibilityTest = /Guaranty Trust Bank/i;
+  compatibilityTest = /Guaranty Trust|GTBank|GT Bank|gtb\./i;
+
+  // dd-Mmm-yyyy ("15-Jan-2024"), dd/mm/yyyy, dd-mm-yyyy plus fallbacks.
+  private static readonly DATE_PATTERN =
+    '\\d{1,2}[-\\s]+[A-Za-z]{3,9}\\.?,?\\s*[-\\s]*\\d{2,4}' + // 15-Jan-2024 / 15 Jan 2024
+    '|\\d{1,2}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{2,4}' +             // 15/01/2024, 15-01-24, 15.01.2024
+    '|\\d{4}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{1,2}' +               // 2024-01-15
+    '|[A-Za-z]{3,9}\\.?\\s+\\d{1,2},?\\s*\\d{2,4}';             // Jan 15, 2024
 
   parse(text: string): NormalizedTransaction[] {
-    const transactions: NormalizedTransaction[] = [];
-    const lines = text.split('\n');
-
-    // Regex to identify a transaction line in a GTBank statement.
-    // This is a placeholder and will need to be refined with real statement data.
-    // Format: DATE  DESCRIPTION  DEBIT  CREDIT  BALANCE
-    // GTBank statements often have a header and footer that we should ignore.
-    const statementBody = text.substring(text.indexOf('DATE'), text.lastIndexOf('Closing Balance'));
-    const transactionLines = statementBody.split('\n').filter(line => line.trim() !== '');
-
-    // Regex to capture date, description, and amounts. This is more flexible.
-    const transactionRegex = /^(?<date>\d{2}-\w{3}-\d{4})\s+(?<description>.+?)(?=\s{2,}|$)/;
-    const amountRegex = /(?<debit>[\d,]+\.\d{2})\s+(?<credit>[\d,]+\.\d{2})\s+(?<balance>[\d,]+\.\d{2})?$/;
-
-    for (const line of transactionLines) {
-      const transactionMatch = line.match(transactionRegex);
-      const amountMatch = line.match(amountRegex);
-
-      if (transactionMatch?.groups && amountMatch?.groups) {
-        const { date, description } = transactionMatch.groups;
-        const { debit, credit } = amountMatch.groups;
-
-        const debitAmount = parseFloat(debit.replace(/,/g, ''));
-        const creditAmount = parseFloat(credit.replace(/,/g, ''));
-
-        // Skip lines that are not transactions (e.g., headers repeated in the body)
-        if (isNaN(debitAmount) && isNaN(creditAmount)) continue;
-
-        const transaction: NormalizedTransaction = {
-          date: this.normalizeDate(date),
-          description: description.trim(),
-          amount: debitAmount > 0 ? debitAmount : creditAmount,
-          type: debitAmount > 0 ? 'expense' : 'income',
-          currency: 'NGN',
-          raw_row: line,
-        };
-
-        transactions.push(transaction);
-      }
-    }
-
-    return transactions;
-  }
-
-  private normalizeDate(dateStr: string): string {
-    const d = new Date(dateStr);
-    return d.toISOString().split('T')[0];
+    return parseBankStatement(text, GTBankParser.DATE_PATTERN);
   }
 }

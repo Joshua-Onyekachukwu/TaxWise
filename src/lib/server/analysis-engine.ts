@@ -1,4 +1,5 @@
 import { KEYWORD_RULES } from "./tax-constants";
+import { categorizeWithAI, isAIEnabled } from "./ai-categorizer";
 
 // Whole-word/phrase matching so short keywords don't match inside words
 // (e.g. "etf" inside "netflix", "train" inside "training").
@@ -82,6 +83,8 @@ export class AnalysisEngine {
 
     // 3. Categorize each transaction via keyword rules
     const updates: { id: string; category_id: string | null; is_deductible: boolean; status: string }[] = [];
+    // Transactions the rules couldn't place — candidates for AI categorization
+    const unmatched: { updateIndex: number; tx: any }[] = [];
 
     for (const tx of transactions) {
       const desc = (tx.description || "").toLowerCase();
@@ -113,7 +116,8 @@ export class AnalysisEngine {
         }
       }
 
-      if (!categoryId) categoryId = uncategorized?.id ?? null;
+      const isUncategorized = !categoryId;
+      if (isUncategorized) categoryId = uncategorized?.id ?? null;
       // Income transactions are never deductible
       if (tx.type === 'income') deductible = false;
 
@@ -123,6 +127,34 @@ export class AnalysisEngine {
         is_deductible: deductible,
         status: 'approved',
       });
+      if (isUncategorized) unmatched.push({ updateIndex: updates.length - 1, tx });
+    }
+
+    // 3b. Optional AI pass: categorize what the keyword rules missed.
+    // No-op unless OPENAI_API_KEY is set; never throws.
+    if (isAIEnabled() && unmatched.length > 0 && categories && categories.length > 0) {
+      try {
+        const aiResults = await categorizeWithAI(
+          unmatched.map(u => ({
+            description: u.tx.description || "",
+            amount: Number(u.tx.amount) || 0,
+            type: u.tx.type,
+          })),
+          categories as { id: string; name: string; type?: string; is_deductible?: boolean }[]
+        );
+        for (const [idx, result] of aiResults) {
+          if (result.categoryName === "Uncategorized") continue;
+          const cat = categoryByName.get(result.categoryName);
+          if (!cat) continue;
+          const u = unmatched[idx];
+          if (!u) continue;
+          updates[u.updateIndex].category_id = cat.id;
+          updates[u.updateIndex].is_deductible =
+            u.tx.type === 'income' ? false : result.isDeductible && cat.is_deductible !== false;
+        }
+      } catch (err) {
+        console.error("AI categorization skipped:", err);
+      }
     }
 
     // Batch update in chunks to stay within payload limits

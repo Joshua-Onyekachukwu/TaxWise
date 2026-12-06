@@ -82,8 +82,34 @@ export async function POST(req: NextRequest) {
       const parser = new PDFParse({ data: buffer });
       const pdfData = await parser.getText();
       await parser.destroy();
-      parsed = parsePdfText(pdfData.text || "");
+      const pdfText = pdfData.text || "";
+      parsed = parsePdfText(pdfText);
       parsingProfile = { adapter: "pdf-generic" };
+
+      // Bank-specific parsers: when the statement identifies a supported bank
+      // and a bank parser extracts MORE transactions than the generic parser,
+      // prefer it. Bank parsers are best-effort — the generic result is the
+      // fallback in every failure mode.
+      try {
+        const { bankParsers } = await import("@/lib/parsing/banks");
+        let bestBank: string | null = null;
+        let bestTxs: NormalizedTransaction[] = [];
+        for (const bankParser of bankParsers) {
+          if (bankParser.compatibilityTest.test(pdfText)) {
+            const txs = bankParser.parse(pdfText);
+            if (txs.length > bestTxs.length) {
+              bestTxs = txs;
+              bestBank = bankParser.bankIdentifier;
+            }
+          }
+        }
+        if (bestBank && bestTxs.length > parsed.length) {
+          parsed = bestTxs;
+          parsingProfile = { adapter: `pdf-bank-${bestBank}` };
+        }
+      } catch {
+        // Bank parsers are optional; generic result already in `parsed`.
+      }
       if (!parsed.length) {
         return NextResponse.json(
           { error: "No transactions could be extracted from this PDF. Try a CSV export from your bank." },

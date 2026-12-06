@@ -1,50 +1,28 @@
 import { BankStatementParser } from './types';
 import { NormalizedTransaction } from '../../csv-adapters/types';
+import { parseBankStatement } from './utils';
 
+/**
+ * Access Bank statement parser (formerly Diamond Bank).
+ *
+ * Documented layout:
+ *   Date | Narration/Description | Debit | Credit | Balance
+ * Dates are numeric, usually dd/mm/yyyy. Money columns may print a value in
+ * only one of Debit/Credit per row, with a running Balance last.
+ */
 export class AccessBankParser implements BankStatementParser {
   bankIdentifier = 'accessbank';
 
-  compatibilityTest = /Access Bank/i;
+  compatibilityTest = /Access\s+Bank|Diamond\s+Bank/i;
+
+  // dd/mm/yyyy family first (Access' dominant format), then alpha variants.
+  private static readonly DATE_PATTERN =
+    '\\d{1,2}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{2,4}' +               // 15/01/2024, 15-01-2024, 15.01.24
+    '|\\d{4}[\\/\\-.]\\d{1,2}[\\/\\-.]\\d{1,2}' +               // 2024-01-15
+    '|\\d{1,2}[-\\s]+[A-Za-z]{3,9}\\.?,?\\s*[-\\s]*\\d{2,4}' +  // 15 Jan 2024
+    '|[A-Za-z]{3,9}\\.?\\s+\\d{1,2},?\\s*\\d{2,4}';             // Jan 15, 2024
 
   parse(text: string): NormalizedTransaction[] {
-    const transactions: NormalizedTransaction[] = [];
-    const statementBody = text.substring(text.indexOf('Date'), text.lastIndexOf('Total'));
-    const lines = statementBody.split('\n').filter(line => line.trim() !== '');
-
-    const transactionRegex = /^(?<date>\d{2}\/\d{2}\/\d{4})\s+(?<description>.+?)(?=\s{2,}|$)/;
-    const amountRegex = /(?<debit>[\d,]+\.\d{2})\s+(?<credit>[\d,]+\.\d{2})\s+(?<balance>[\d,]+\.\d{2})?$/;
-
-    for (const line of lines) {
-      const transactionMatch = line.match(transactionRegex);
-      const amountMatch = line.match(amountRegex);
-
-      if (transactionMatch?.groups && amountMatch?.groups) {
-        const { date, description } = transactionMatch.groups;
-        const { debit, credit } = amountMatch.groups;
-
-        const debitAmount = parseFloat(debit.replace(/,/g, ''));
-        const creditAmount = parseFloat(credit.replace(/,/g, ''));
-
-        if (isNaN(debitAmount) && isNaN(creditAmount)) continue;
-
-        const transaction: NormalizedTransaction = {
-          date: this.normalizeDate(date),
-          description: description.trim(),
-          amount: debitAmount > 0 ? debitAmount : creditAmount,
-          type: debitAmount > 0 ? 'expense' : 'income',
-          currency: 'NGN',
-          raw_row: line,
-        };
-
-        transactions.push(transaction);
-      }
-    }
-
-    return transactions;
-  }
-
-  private normalizeDate(dateStr: string): string {
-    const [day, month, year] = dateStr.split('/');
-    return `${year}-${month}-${day}`;
+    return parseBankStatement(text, AccessBankParser.DATE_PATTERN);
   }
 }

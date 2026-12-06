@@ -10,7 +10,9 @@ const SettingsPage: React.FC = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  
+  const [subscription, setSubscription] = useState<any>(null);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+
   const supabase = createClient();
 
   const fetchData = async () => {
@@ -38,7 +40,15 @@ const SettingsPage: React.FC = () => {
       .order("name");
       
     if (catData) setCategories(catData);
-    
+
+    // Fetch subscription (billing)
+    const { data: subData } = await supabase
+      .from("subscriptions")
+      .select("plan, status, current_period_end")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (subData) setSubscription(subData);
+
     setLoading(false);
   };
 
@@ -48,10 +58,41 @@ const SettingsPage: React.FC = () => {
 
   const handleDeleteRule = async (id: string) => {
     if (!confirm("Are you sure you want to delete this rule?")) return;
-    
+
     const { error } = await supabase.from("rules").delete().eq("id", id);
     if (!error) {
         setRules(rules.filter(r => r.id !== id));
+    }
+  };
+
+  const handleUpgrade = async () => {
+    setCheckoutLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        alert("You must be signed in to upgrade.");
+        return;
+      }
+      const res = await fetch("/api/billing/checkout", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ planId: "pro" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "Could not start checkout. Please try again later.");
+        return;
+      }
+      if (data.authorization_url) {
+        window.location.href = data.authorization_url;
+      }
+    } catch {
+      alert("Could not start checkout. Please try again later.");
+    } finally {
+      setCheckoutLoading(false);
     }
   };
 
@@ -96,15 +137,36 @@ const SettingsPage: React.FC = () => {
                 </div>
              </div>
              
-             <div className="bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-6 text-center">
-                 <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-3">
-                     <i className="material-symbols-outlined text-gray-400">credit_card</i>
+             <div className="bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-6">
+                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                     <div className="flex items-start gap-3">
+                         <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0">
+                             <i className="material-symbols-outlined text-gray-400">credit_card</i>
+                         </div>
+                         <div>
+                             <h4 className="text-md font-medium text-gray-900 dark:text-white">
+                                 {subscription ? subscription.plan.toUpperCase() : "Free"} Plan
+                                 {subscription?.status && subscription.status !== "active" && (
+                                     <span className="ml-2 text-xs font-semibold text-yellow-600 uppercase">{subscription.status}</span>
+                                 )}
+                             </h4>
+                             <p className="text-sm text-gray-500">
+                                 {subscription?.current_period_end
+                                     ? `Renews on ${new Date(subscription.current_period_end).toLocaleDateString()}`
+                                     : "You are on the Free Tier. Upgrade for unlimited uploads and full tax reports."}
+                             </p>
+                         </div>
+                     </div>
+                     {(!subscription || subscription.plan === "free") && (
+                         <button
+                             onClick={handleUpgrade}
+                             disabled={checkoutLoading}
+                             className="bg-primary-500 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-400 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                         >
+                             {checkoutLoading ? "Redirecting…" : "Upgrade to Pro"}
+                         </button>
+                     )}
                  </div>
-                 <h4 className="text-md font-medium text-gray-900 dark:text-white mb-1">Billing is currently disabled</h4>
-                 <p className="text-sm text-gray-500 mb-4">You are on the <span className="font-semibold text-primary-600">Free Beta Tier</span>. Enjoy all features on us!</p>
-                 <button disabled className="bg-gray-200 dark:bg-gray-700 text-gray-400 px-4 py-2 rounded-md text-sm font-medium cursor-not-allowed">
-                     Manage Subscription
-                 </button>
              </div>
         </section>
 
