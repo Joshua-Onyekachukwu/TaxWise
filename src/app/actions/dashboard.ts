@@ -1,6 +1,7 @@
 'use server';
 
 import { createClient } from "@/lib/supabase/server";
+import { estimateSelfEmployedTax } from "@/lib/tax/nigeria";
 
 export async function getDashboardStats(accountId?: string) {
   const supabase = await createClient();
@@ -52,7 +53,14 @@ export async function getDashboardStats(accountId?: string) {
     return acc;
   }, { totalIncome: 0, totalExpenses: 0, deductibleTotal: 0 });
 
-  const estTaxSaved = aggregatedSummary.deductibleTotal * 0.15;
+  // Real tax-engine estimate: PIT with deductible expenses vs without.
+  // Falls back to 0 when there's no income to tax.
+  const estTaxSaved = aggregatedSummary.totalIncome > 0
+    ? Math.max(0,
+        estimateSelfEmployedTax(aggregatedSummary.totalIncome, 0).annualTax -
+        estimateSelfEmployedTax(aggregatedSummary.totalIncome, aggregatedSummary.deductibleTotal).annualTax
+      )
+    : 0;
 
   // Merge chart data across ALL summaries (was: only first upload)
   const monthMap = new Map<string, { income: number; expense: number }>();
