@@ -12,6 +12,10 @@ const SettingsPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [subscription, setSubscription] = useState<any>(null);
   const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [profile, setProfile] = useState<any>(null);
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileSaved, setProfileSaved] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
 
   const supabase = createClient();
 
@@ -19,6 +23,7 @@ const SettingsPage: React.FC = () => {
     setLoading(true);
     const { data: { session } } = await supabase.auth.getSession(); const user = session?.user;
     if (!user) return;
+    setUserEmail(user.email || "");
 
     // Fetch Rules
     const { data: rulesData } = await supabase
@@ -49,7 +54,49 @@ const SettingsPage: React.FC = () => {
       .maybeSingle();
     if (subData) setSubscription(subData);
 
+    // Fetch profile (business/tax details)
+    const { data: profileData } = await supabase
+      .from("profiles")
+      .select("full_name, user_type, business_name, tin, tax_office, business_address, phone, currency_code")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (profileData) setProfile(profileData);
+
     setLoading(false);
+  };
+
+  const handleProfileChange = (field: string, value: string) => {
+    setProfileSaved(false);
+    setProfile((p: any) => ({ ...(p || {}), [field]: value }));
+  };
+
+  const handleSaveProfile = async () => {
+    if (!profile) return;
+    setProfileSaving(true);
+    const { data: { session } } = await supabase.auth.getSession();
+    const user = session?.user;
+    if (!user) { setProfileSaving(false); return; }
+
+    const { error } = await supabase
+      .from("profiles")
+      .update({
+        full_name: profile.full_name || null,
+        user_type: profile.user_type || null,
+        business_name: profile.business_name || null,
+        tin: profile.tin || null,
+        tax_office: profile.tax_office || null,
+        business_address: profile.business_address || null,
+        phone: profile.phone || null,
+      })
+      .eq("user_id", user.id);
+
+    setProfileSaving(false);
+    if (!error) {
+      setProfileSaved(true);
+      setTimeout(() => setProfileSaved(false), 3000);
+    } else {
+      alert("Could not save profile: " + error.message);
+    }
   };
 
   useEffect(() => {
@@ -170,15 +217,71 @@ const SettingsPage: React.FC = () => {
              </div>
         </section>
 
-        {/* Profile Section */}
-        <section className="opacity-60 pointer-events-none filter grayscale">
-            <h3 className="text-lg font-semibold mb-[15px] border-b border-gray-100 pb-[10px]">Profile (Coming Soon)</h3>
-            <div className="grid grid-cols-1 gap-[15px]">
+        {/* Profile & Tax Details Section */}
+        <section>
+            <div className="flex items-center justify-between mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
                 <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-[5px]">Email</label>
-                    <input type="email" disabled value="user@example.com" className="w-full bg-gray-100 border border-gray-200 rounded p-2 text-gray-500 cursor-not-allowed" />
+                    <h3 className="text-lg font-semibold text-black dark:text-white">Profile & Tax Details</h3>
+                    <p className="text-sm text-gray-500">Used on your tax reports and accountant pack. TIN and tax office appear on official Nigerian returns.</p>
                 </div>
+                {profileSaved && <span className="text-sm text-green-600 font-medium">Saved ✓</span>}
             </div>
+            {loading || !profile ? (
+                <div className="text-center py-6 text-gray-500">Loading profile…</div>
+            ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-[15px]">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Full Name</label>
+                        <input type="text" value={profile.full_name || ""} onChange={e => handleProfileChange("full_name", e.target.value)}
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Email</label>
+                        <input type="email" disabled value={userEmail} className="w-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2 text-sm text-gray-500 cursor-not-allowed" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Taxpayer Type</label>
+                        <select value={profile.user_type || ""} onChange={e => handleProfileChange("user_type", e.target.value)}
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm">
+                            <option value="">Select…</option>
+                            <option value="individual">Individual</option>
+                            <option value="freelancer">Freelancer</option>
+                            <option value="business">Business</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Phone</label>
+                        <input type="tel" value={profile.phone || ""} onChange={e => handleProfileChange("phone", e.target.value)} placeholder="+234…"
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Business Name</label>
+                        <input type="text" value={profile.business_name || ""} onChange={e => handleProfileChange("business_name", e.target.value)}
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">TIN</label>
+                        <input type="text" value={profile.tin || ""} onChange={e => handleProfileChange("tin", e.target.value)} placeholder="Tax Identification Number"
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Tax Office (LGA)</label>
+                        <input type="text" value={profile.tax_office || ""} onChange={e => handleProfileChange("tax_office", e.target.value)} placeholder="e.g. Lagos Mainland"
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                    </div>
+                    <div className="md:col-span-2">
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Business Address</label>
+                        <input type="text" value={profile.business_address || ""} onChange={e => handleProfileChange("business_address", e.target.value)}
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                    </div>
+                    <div className="md:col-span-2">
+                        <button onClick={handleSaveProfile} disabled={profileSaving}
+                            className="bg-primary-500 text-white px-5 py-2 rounded-md text-sm font-medium hover:bg-primary-400 transition-all disabled:opacity-50">
+                            {profileSaving ? "Saving…" : "Save Profile"}
+                        </button>
+                    </div>
+                </div>
+            )}
         </section>
 
       </div>
