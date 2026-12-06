@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { toast } from "react-hot-toast";
 import { createClient } from "@/lib/supabase/client";
 
 interface Transaction {
@@ -47,8 +48,10 @@ const UploadDetailsPage: React.FC = () => {
         .eq("upload_id", id)
         .order("date", { ascending: false });
       if (txs) setTransactions(txs);
+      toast.success("Analysis complete — transactions updated.");
     } catch (error) {
       console.error("Analysis Failed:", error);
+      toast.error(error instanceof Error ? error.message : "Analysis failed. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
@@ -187,8 +190,10 @@ const UploadDetailsPage: React.FC = () => {
             ))}
             {transactions.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-[30px] text-center text-gray-500">
-                  No transactions found.
+                <td colSpan={6} className="p-[40px] text-center">
+                  <span className="material-symbols-outlined !text-4xl text-gray-400 dark:text-gray-500 mb-2">receipt_long</span>
+                  <p className="text-gray-500 dark:text-gray-400">No transactions found for this upload.</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-500 mt-1">Try running the analysis again, or upload a different statement.</p>
                 </td>
               </tr>
             )}

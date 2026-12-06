@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 import { createClient } from '@/lib/supabase/client';
 
 interface BankAccount {
@@ -52,6 +53,10 @@ export const BankAccountManager: React.FC<BankAccountManagerProps> = ({ selected
       setIsModalOpen(false);
       setNewBankName('');
       setNewAccountName('');
+      toast.success('Bank account added.');
+    } else if (error) {
+      console.error('Error adding bank account:', error);
+      toast.error('Could not add bank account. Please try again.');
     }
   };
 

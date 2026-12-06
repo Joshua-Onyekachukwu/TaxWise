@@ -87,8 +87,9 @@ const DeductibleStatus: React.FC<DeductibleStatusProps> = ({ series, savedAmount
               width={"100%"}
             />
           ) : (
-              <div className="h-[260px] flex items-center justify-center text-gray-400">
-                  No data
+              <div className="h-[260px] flex flex-col items-center justify-center text-gray-400">
+                  <span className="material-symbols-outlined !text-4xl mb-2">savings</span>
+                  <span className="text-sm">No deductible data yet</span>
               </div>
           )}
         </div>

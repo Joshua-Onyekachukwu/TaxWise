@@ -57,8 +57,9 @@ const RulesTable: React.FC<RulesTableProps> = ({ rules, onDelete }) => {
             ))
           ) : (
             <tr>
-              <td colSpan={4} className="p-[30px] text-center text-gray-400">
-                No rules created yet.
+              <td colSpan={4} className="p-[30px] text-center">
+                <span className="material-symbols-outlined !text-3xl text-gray-400 dark:text-gray-500 mb-1">rule</span>
+                <p className="text-sm text-gray-400">No rules created yet.</p>
               </td>
             </tr>
           )}

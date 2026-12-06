@@ -16,6 +16,9 @@ const SettingsPage: React.FC = () => {
   const [profileSaving, setProfileSaving] = useState(false);
   const [profileSaved, setProfileSaved] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [exportLoading, setExportLoading] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   const supabase = createClient();
 
@@ -140,6 +143,69 @@ const SettingsPage: React.FC = () => {
       alert("Could not start checkout. Please try again later.");
     } finally {
       setCheckoutLoading(false);
+    }
+  };
+
+  const handleExportData = async () => {
+    setExportLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        alert("You must be signed in to export your data.");
+        return;
+      }
+      const res = await fetch("/api/account/export", {
+        method: "GET",
+        headers: { "Authorization": `Bearer ${session.access_token}` },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        alert(data.error || "Could not export your data. Please try again later.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `taxwise-data-export-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch {
+      alert("Could not export your data. Please try again later.");
+    } finally {
+      setExportLoading(false);
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    if (deleteConfirmText !== "DELETE") return;
+    if (!confirm("This will permanently delete your account and ALL your data. This cannot be undone. Continue?")) return;
+
+    setDeleteLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        alert("You must be signed in to delete your account.");
+        setDeleteLoading(false);
+        return;
+      }
+      const res = await fetch("/api/account", {
+        method: "DELETE",
+        headers: { "Authorization": `Bearer ${session.access_token}` },
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        alert(data.error || "Could not delete your account. Please try again later.");
+        setDeleteLoading(false);
+        return;
+      }
+      await supabase.auth.signOut();
+      window.location.href = "/";
+    } catch {
+      alert("Could not delete your account. Please try again later.");
+      setDeleteLoading(false);
     }
   };
 
@@ -282,6 +348,71 @@ const SettingsPage: React.FC = () => {
                     </div>
                 </div>
             )}
+        </section>
+
+        {/* Data & Privacy Section */}
+        <section>
+            <div className="flex items-center justify-between mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+                <div>
+                    <h3 className="text-lg font-semibold text-black dark:text-white">Data &amp; Privacy</h3>
+                    <p className="text-sm text-gray-500">Download a copy of your data or permanently delete your account.</p>
+                </div>
+            </div>
+
+            <div className="bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-6 space-y-6">
+                {/* Export */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                        <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0">
+                            <i className="material-symbols-outlined text-gray-400">download</i>
+                        </div>
+                        <div>
+                            <h4 className="text-md font-medium text-gray-900 dark:text-white">Download my data</h4>
+                            <p className="text-sm text-gray-500">
+                                Get a JSON file with your profile, transactions, rules, uploads, reports and subscription.
+                            </p>
+                        </div>
+                    </div>
+                    <button
+                        onClick={handleExportData}
+                        disabled={exportLoading}
+                        className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        {exportLoading ? "Preparing…" : "Download"}
+                    </button>
+                </div>
+
+                {/* Delete */}
+                <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                    <div className="flex items-start gap-3 mb-4">
+                        <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center shrink-0">
+                            <i className="material-symbols-outlined text-red-500">delete_forever</i>
+                        </div>
+                        <div>
+                            <h4 className="text-md font-medium text-gray-900 dark:text-white">Delete account</h4>
+                            <p className="text-sm text-gray-500">
+                                Permanently delete your account and all associated data (transactions, uploads, reports, rules). This cannot be undone.
+                            </p>
+                        </div>
+                    </div>
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                        <input
+                            type="text"
+                            value={deleteConfirmText}
+                            onChange={e => setDeleteConfirmText(e.target.value)}
+                            placeholder='Type "DELETE" to confirm'
+                            className="flex-1 bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm"
+                        />
+                        <button
+                            onClick={handleDeleteAccount}
+                            disabled={deleteLoading || deleteConfirmText !== "DELETE"}
+                            className="bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-500 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            {deleteLoading ? "Deleting…" : "Delete my account"}
+                        </button>
+                    </div>
+                </div>
+            </div>
         </section>
 
       </div>

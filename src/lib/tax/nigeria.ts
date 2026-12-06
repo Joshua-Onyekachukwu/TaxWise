@@ -82,6 +82,30 @@ export function estimateEmployeeTax(input: EmployeeInputs): TaxEstimate {
   };
 }
 
+// VAT — Finance Act 2019/2020 set the standard rate at 7.5% (effective Feb 2020).
+export const VAT_RATE = 0.075;
+
+export interface VatEstimate {
+  outputVat: number;  // VAT charged on income/supplies
+  inputVat: number;   // VAT borne on deductible expenses (recoverable if registered)
+  netVat: number;     // output − input (amount likely payable to FIRS)
+}
+
+/**
+ * Rough VAT position for a business: output VAT on gross income at 7.5%,
+ * input VAT on deductible expenses at 7.5%. Assumes all supplies are
+ * standard-rated and expenses bear VAT — an estimate only.
+ */
+export function estimateVat(grossIncome: number, deductibleExpenses: number): VatEstimate {
+  const outputVat = Math.max(0, grossIncome) * VAT_RATE;
+  const inputVat = Math.max(0, deductibleExpenses) * VAT_RATE;
+  return {
+    outputVat,
+    inputVat,
+    netVat: outputVat - inputVat,
+  };
+}
+
 /**
  * Estimate annual PIT for a freelancer/self-employed person:
  * business profits = gross receipts − allowable deductible expenses.

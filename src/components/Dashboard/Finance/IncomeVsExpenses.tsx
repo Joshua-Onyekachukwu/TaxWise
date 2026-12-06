@@ -129,8 +129,9 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
             width={"100%"}
           />
         ) : (
-            <div className="h-[300px] flex items-center justify-center text-gray-400">
-                No trend data available
+            <div className="h-[300px] flex flex-col items-center justify-center text-gray-400">
+                <span className="material-symbols-outlined !text-4xl mb-2">show_chart</span>
+                <span className="text-sm">No trend data available</span>
             </div>
         )}
       </div>

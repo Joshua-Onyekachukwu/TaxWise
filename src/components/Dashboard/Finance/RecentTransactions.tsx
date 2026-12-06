@@ -145,8 +145,10 @@ const RecentTransactions: React.FC = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={4} className="py-[20px] text-center text-gray-400">
-                  No recent transactions
+                <td colSpan={4} className="py-[30px] text-center">
+                  <span className="material-symbols-outlined !text-3xl text-gray-400 dark:text-gray-500 mb-1">receipt_long</span>
+                  <p className="text-sm text-gray-400 dark:text-gray-500">No recent transactions</p>
+                  <p className="text-xs text-gray-400 dark:text-gray-600 mt-1">Upload a statement to see activity here.</p>
                 </td>
               </tr>
             )}

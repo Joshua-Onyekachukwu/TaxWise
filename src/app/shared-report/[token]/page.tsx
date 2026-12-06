@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { notFound } from "next/navigation";
-import { estimateSelfEmployedTax, quarterlyPayments } from "@/lib/tax/nigeria";
+import { estimateSelfEmployedTax, estimateEmployeeTax, quarterlyPayments } from "@/lib/tax/nigeria";
 import { formatMoney } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -66,8 +66,23 @@ export default async function SharedReportPage({
   const expenseTotal = expenses.reduce((s, t) => s + Number(t.amount), 0);
   const deductible = expenses.filter(t => t.is_deductible).reduce((s, t) => s + Number(t.amount), 0);
 
-  const taxEstimate = income > 0 ? estimateSelfEmployedTax(income, deductible) : null;
-  const taxWithoutDeductions = income > 0 ? estimateSelfEmployedTax(income, 0) : null;
+  // Taxpayer-type-aware estimate: 'individual' → employee (PAYE-style) model,
+  // 'freelancer'/'business' → self-employed model. Employee contributions
+  // (pension/NHF/NHIS) aren't collected, so they're treated as ₦0.
+  const isEmployee = profile?.user_type === "individual";
+  const taxEstimate = income > 0
+    ? (isEmployee
+        ? estimateEmployeeTax({ grossAnnual: income })
+        : estimateSelfEmployedTax(income, deductible))
+    : null;
+  const altEstimate = income > 0
+    ? (isEmployee
+        ? estimateSelfEmployedTax(income, deductible)
+        : estimateEmployeeTax({ grossAnnual: income }))
+    : null;
+  const taxWithoutDeductions = income > 0 && !isEmployee
+    ? estimateSelfEmployedTax(income, 0)
+    : null;
   const taxSaved = taxEstimate && taxWithoutDeductions
     ? Math.max(0, taxWithoutDeductions.annualTax - taxEstimate.annualTax)
     : 0;
@@ -110,10 +125,21 @@ export default async function SharedReportPage({
           ))}
         </div>
 
-        {taxEstimate && taxWithoutDeductions && (
+        {taxEstimate && (
           <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
             <h2 className="text-lg font-semibold mb-1">Estimated Tax Position (Nigeria PIT)</h2>
-            <p className="text-xs text-gray-500 mb-4">Based on Finance Act 2023 bands. Estimate only — not tax advice.</p>
+            <p className="text-xs text-gray-500 mb-1">
+              {isEmployee
+                ? "Employee model — PAYE-style consolidated relief."
+                : "Self-employed / freelancer model — receipts minus deductible expenses."}
+              {" "}Based on Finance Act 2023 bands. Estimate only — not tax advice.
+            </p>
+            {isEmployee && (
+              <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">
+                Pension, NHF and NHIS contributions aren&apos;t collected, so they&apos;re treated as ₦0 — taxable income may be overstated.
+              </p>
+            )}
+            {taxWithoutDeductions && (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
               <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-lg p-4">
                 <p className="text-xs text-gray-500 uppercase tracking-wide">Tax without deductions</p>
@@ -128,6 +154,16 @@ export default async function SharedReportPage({
                 <p className="text-xl font-bold text-blue-600 dark:text-blue-400">{formatMoney(taxSaved, currency)}</p>
               </div>
             </div>
+            )}
+            {altEstimate && (
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                {isEmployee
+                  ? "If this income is business receipts instead, the self-employed model gives "
+                  : "If this income is employment income instead, the employee model gives "}
+                <strong>{formatMoney(altEstimate.annualTax, currency)}/yr</strong>
+                {" "}({formatMoney(altEstimate.monthlyTax, currency)}/mo).
+              </p>
+            )}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
               <div>
                 <p className="text-sm text-gray-500">Taxable Income</p>
@@ -146,6 +182,11 @@ export default async function SharedReportPage({
                 <p className="text-lg font-bold">{(taxEstimate.effectiveRate * 100).toFixed(1)}%</p>
               </div>
             </div>
+            {isEmployee ? (
+              <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+                As an employee, tax is typically remitted monthly via PAYE — est. {formatMoney(taxEstimate.monthlyTax, currency)}/month.
+              </p>
+            ) : (
             <div className="mb-4">
               <h3 className="text-sm font-semibold mb-2">Quarterly remittance estimate (self-employed)</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -158,6 +199,7 @@ export default async function SharedReportPage({
                 ))}
               </div>
             </div>
+            )}
           </div>
         )}
 

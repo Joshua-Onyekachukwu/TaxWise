@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useMemo } from 'react';
+import Link from 'next/link';
+import { toast } from 'react-hot-toast';
 import { createClient } from '@/lib/supabase/client';
 
 interface Transaction {
@@ -39,8 +41,12 @@ const DeductiblesPage: React.FC = () => {
       .from('categories')
       .select('id, name, type');
 
-    if (transactionsError) console.error('Error fetching transactions:', transactionsError);
-    else setTransactions(transactionsData as Transaction[]);
+    if (transactionsError) {
+      console.error('Error fetching transactions:', transactionsError);
+      toast.error('Could not load transactions. Please try again.');
+    } else {
+      setTransactions(transactionsData as Transaction[]);
+    }
 
     if (categoriesError) console.error('Error fetching categories:', categoriesError);
     else setCategories((categoriesData || []).filter((c: Category) => c.type === 'expense') as Category[]);
@@ -69,8 +75,12 @@ const DeductiblesPage: React.FC = () => {
       .update({ category_id: newCategoryId || null })
       .eq('id', transactionId);
 
-    if (error) console.error('Error updating category:', error);
-    else fetchData();
+    if (error) {
+      console.error('Error updating category:', error);
+      toast.error('Could not update category. Please try again.');
+    } else {
+      fetchData();
+    }
   };
 
   const toggleDeductible = async (transactionId: string, currentStatus: boolean) => {
@@ -90,10 +100,18 @@ const DeductiblesPage: React.FC = () => {
       fetchData();
     } else if (error) {
       console.error('Error updating deductible status:', error);
+      toast.error('Could not update deductible status. Please try again.');
     }
   };
 
-  if (loading) return <div className="p-6 text-gray-900 dark:text-white">Loading...</div>;
+  if (loading) {
+    return (
+      <div className="p-6 flex items-center justify-center gap-3 text-gray-500 dark:text-gray-400 min-h-[300px]">
+        <span className="inline-block w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+        Loading deductibles…
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 bg-white dark:bg-[#0a0e19] text-gray-900 dark:text-white min-h-screen">
@@ -113,8 +131,25 @@ const DeductiblesPage: React.FC = () => {
       </div>
 
       {visibleTransactions.length === 0 ? (
-        <div className="bg-white dark:bg-[#15203c] rounded-lg shadow p-8 text-center text-gray-500 dark:text-gray-400">
-          No expenses to review. Upload a bank statement to get started.
+        <div className="bg-white dark:bg-[#15203c] rounded-lg shadow p-10 text-center">
+          <span className="material-symbols-outlined !text-5xl text-gray-400 dark:text-gray-500 mb-3">savings</span>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+            {transactions.length === 0 ? 'No expenses found' : 'Nothing to review'}
+          </h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+            {transactions.length === 0
+              ? 'Upload a bank statement and we will surface deductible expenses for you.'
+              : 'All expenses have been categorized. Toggle "Show all expenses" to review non-deductible items.'}
+          </p>
+          {transactions.length === 0 && (
+            <Link
+              href="/dashboard/uploads/create"
+              className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-md transition-colors"
+            >
+              <span className="material-symbols-outlined !text-lg">upload_file</span>
+              Upload a statement
+            </Link>
+          )}
         </div>
       ) : (
         <div className="overflow-x-auto">

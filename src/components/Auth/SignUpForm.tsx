@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { z } from "zod";
 import { SignUpSchema } from "@/lib/schemas";
+import { toast } from "react-hot-toast";
 
 const SignUpForm: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -49,7 +50,7 @@ const SignUpForm: React.FC = () => {
       if (data.session) {
         router.push("/dashboard");
       } else {
-        alert("Check your email for the confirmation link!");
+        toast.success("Check your email for the confirmation link!");
         router.push("/auth/sign-in");
       }
     } catch (err: any) {

@@ -5,6 +5,7 @@ import { GenericAdapter } from "@/lib/server/generic-adapter";
 import { NormalizedTransaction } from "@/lib/server/csv-types";
 import { AnalysisEngine } from "@/lib/server/analysis-engine";
 import { parsePdfText } from "@/lib/server/pdf-parser";
+import { rateLimit, rateLimitResponse } from "@/lib/server/rate-limit";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,6 +36,12 @@ export async function POST(req: NextRequest) {
         { error: "Unauthorized" },
         { status: 401 }
       );
+    }
+
+    // Rate limit: 20 uploads / hour / user
+    const rl = rateLimit(`upload-statement:${user.id}`, 20, 60 * 60 * 1000);
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterMs);
     }
 
     const formData = await req.formData();

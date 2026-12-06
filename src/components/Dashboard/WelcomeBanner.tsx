@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import LoadingLink from "@/components/Layout/LoadingLink";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { toast } from "react-hot-toast";
 import AccountFilter from "@/components/Dashboard/AccountFilter";
 import { StatementUploader } from "./StatementUploader";
 
@@ -44,8 +45,9 @@ const OnboardingForm = ({ user, onComplete }: { user: any; onComplete: () => voi
 
     if (error) {
       console.error('Error updating profile:', error);
-      // You could add a user-facing error message here
+      toast.error('Could not save your profile. Please try again.');
     } else {
+      toast.success('Profile setup complete!');
       onComplete(); // Trigger the parent component to re-render
     }
     setIsSubmitting(false);

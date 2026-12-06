@@ -109,6 +109,15 @@ const AnalysisContent: React.FC = () => {
     { name: 'Net Income', type: 'line', data: monthlyData.net }
   ];
 
+  const topExpenses = transactions
+    .filter(t => t.type === 'expense')
+    .sort((a, b) => Number(b.amount) - Number(a.amount))
+    .slice(0, 5);
+  const topIncome = transactions
+    .filter(t => t.type === 'income')
+    .sort((a, b) => Number(b.amount) - Number(a.amount))
+    .slice(0, 5);
+
   if (loading) return <div className="flex items-center justify-center min-h-[400px]"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div></div>;
 
   return (
@@ -147,7 +156,11 @@ const AnalysisContent: React.FC = () => {
         {monthlyData.categories.length > 0 ? (
             <Chart options={chartOptions} series={series} type="bar" height={350} />
         ) : (
-            <p className="text-center text-gray-400 py-10">No data available for charts.</p>
+            <div className="py-10 flex flex-col items-center justify-center text-gray-400">
+                <span className="material-symbols-outlined !text-4xl mb-2">show_chart</span>
+                <p>No data available for charts yet.</p>
+                <p className="text-xs mt-1">Upload a bank statement to see your monthly cash flow.</p>
+            </div>
         )}
       </div>
 
@@ -164,16 +177,19 @@ const AnalysisContent: React.FC = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {transactions
-                            .filter(t => t.type === 'expense')
-                            .sort((a, b) => b.amount - a.amount)
-                            .slice(0, 5)
-                            .map(tx => (
+                        {topExpenses.length === 0 ? (
+                            <tr>
+                                <td colSpan={2} className="p-6 text-center text-gray-400 text-sm">
+                                    No expenses found.
+                                </td>
+                            </tr>
+                        ) : (
+                            topExpenses.map(tx => (
                             <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0">
                                 <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
                                 <td className="p-3 text-right font-medium">₦{Number(tx.amount).toLocaleString()}</td>
                             </tr>
-                        ))}
+                        )))}
                     </tbody>
                 </table>
             </div>
@@ -190,16 +206,19 @@ const AnalysisContent: React.FC = () => {
                         </tr>
                     </thead>
                     <tbody>
-                        {transactions
-                            .filter(t => t.type === 'income')
-                            .sort((a, b) => b.amount - a.amount)
-                            .slice(0, 5)
-                            .map(tx => (
+                        {topIncome.length === 0 ? (
+                            <tr>
+                                <td colSpan={2} className="p-6 text-center text-gray-400 text-sm">
+                                    No income found.
+                                </td>
+                            </tr>
+                        ) : (
+                            topIncome.map(tx => (
                             <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0">
                                 <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
                                 <td className="p-3 text-right font-medium text-green-600">₦{Number(tx.amount).toLocaleString()}</td>
                             </tr>
-                        ))}
+                        )))}
                     </tbody>
                 </table>
             </div>

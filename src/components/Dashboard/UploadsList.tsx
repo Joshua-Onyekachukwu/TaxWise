@@ -43,14 +43,30 @@ export const UploadsList: React.FC = () => {
   }, []);
 
   if (loading) {
-    return <div className="p-6 text-gray-900 dark:text-white">Loading...</div>;
+    return (
+      <div className="bg-white dark:bg-[#15203c] rounded-lg shadow p-8 flex items-center justify-center gap-3 text-gray-500 dark:text-gray-400">
+        <span className="inline-block w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
+        Loading uploads…
+      </div>
+    );
   }
 
   return (
     <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
       {uploads.length === 0 ? (
-        <div className="p-8 text-center text-gray-500 dark:text-gray-400">
-          No uploads yet. <Link href="/dashboard/uploads/create" className="text-primary-500 hover:underline">Upload your first statement</Link>.
+        <div className="p-10 text-center">
+          <span className="material-symbols-outlined !text-5xl text-gray-400 dark:text-gray-500 mb-3">folder_open</span>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">No uploads yet</h3>
+          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+            Upload a bank statement to start analyzing your transactions.
+          </p>
+          <Link
+            href="/dashboard/uploads/create"
+            className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-md transition-colors"
+          >
+            <span className="material-symbols-outlined !text-lg">upload_file</span>
+            Upload your first statement
+          </Link>
         </div>
       ) : (
         <div className="overflow-x-auto">

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { estimateSelfEmployedTax, taxOpportunities, quarterlyPayments } from "@/lib/tax/nigeria";
+import { estimateSelfEmployedTax, estimateEmployeeTax, estimateVat, taxOpportunities, quarterlyPayments } from "@/lib/tax/nigeria";
 import { formatMoney } from "@/lib/format";
 
 interface Tx {
@@ -33,6 +33,49 @@ const todayStr = today.toISOString().split("T")[0];
 function quarterStart(q: number): string {
   const m = (q - 1) * 3; // 0,3,6,9
   return `${today.getFullYear()}-${String(m + 1).padStart(2, "0")}-01`;
+}
+
+/** Shift an ISO date back one year (Feb 29 → Feb 28). */
+function priorYearDate(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setFullYear(d.getFullYear() - 1);
+  return d.toISOString().split("T")[0];
+}
+
+interface PeriodSummary {
+  income: number;
+  expenseTotal: number;
+  deductible: number;
+  net: number;
+  count: number;
+}
+
+function summarize(list: Tx[]): PeriodSummary {
+  const income = list.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
+  const expenses = list.filter(t => t.type === "expense");
+  const expenseTotal = expenses.reduce((s, t) => s + Number(t.amount), 0);
+  const deductible = expenses.filter(t => t.is_deductible).reduce((s, t) => s + Number(t.amount), 0);
+  return { income, expenseTotal, deductible, net: income - expenseTotal, count: list.length };
+}
+
+/** Delta badge: shows change vs prior period with % when prior ≠ 0. */
+function DeltaBadge({ current, prior, currency, invertColor = false }: { current: number; prior: number; currency: string; invertColor?: boolean }) {
+  const delta = current - prior;
+  const pct = prior !== 0 ? (delta / Math.abs(prior)) * 100 : null;
+  const good = invertColor ? delta < 0 : delta > 0;
+  const neutral = delta === 0;
+  const cls = neutral
+    ? "text-gray-500"
+    : good
+      ? "text-green-600 dark:text-green-400"
+      : "text-red-600 dark:text-red-400";
+  const arrow = neutral ? "→" : delta > 0 ? "▲" : "▼";
+  return (
+    <span className={`text-xs font-medium ${cls}`}>
+      {arrow} {formatMoney(Math.abs(delta), currency)}
+      {pct !== null && ` (${delta > 0 ? "+" : ""}${pct.toFixed(0)}%)`}
+    </span>
+  );
 }
 
 export default function ReportsPage() {
@@ -76,30 +119,64 @@ export default function ReportsPage() {
     [transactions, startDate, endDate]
   );
 
-  const summary = useMemo(() => {
-    const income = filtered.filter(t => t.type === "income").reduce((s, t) => s + Number(t.amount), 0);
-    const expenses = filtered.filter(t => t.type === "expense");
-    const expenseTotal = expenses.reduce((s, t) => s + Number(t.amount), 0);
-    const deductible = expenses.filter(t => t.is_deductible).reduce((s, t) => s + Number(t.amount), 0);
-    return { income, expenseTotal, deductible, net: income - expenseTotal, count: filtered.length };
-  }, [filtered]);
+  const summary = useMemo(() => summarize(filtered), [filtered]);
 
-  // Nigerian PIT estimate (self-employed/freelancer model): receipts − deductible expenses
+  // Taxpayer type drives the estimate model: 'individual' → employee (PAYE-style),
+  // 'freelancer'/'business' → self-employed (receipts − deductible expenses).
+  const isEmployee = profile?.user_type === "individual";
+
+  // Nigerian PIT estimate for the selected period
   const taxEstimate = useMemo(() => {
     if (summary.income <= 0) return null;
-    return estimateSelfEmployedTax(summary.income, summary.deductible);
-  }, [summary]);
+    return isEmployee
+      ? estimateEmployeeTax({ grossAnnual: summary.income })
+      : estimateSelfEmployedTax(summary.income, summary.deductible);
+  }, [summary, isEmployee]);
+
+  // Secondary estimate so 'individual' users can also see the self-employed model
+  // (and self-employed users can see the employee model) for comparison.
+  const altEstimate = useMemo(() => {
+    if (summary.income <= 0) return null;
+    return isEmployee
+      ? estimateSelfEmployedTax(summary.income, summary.deductible)
+      : estimateEmployeeTax({ grossAnnual: summary.income });
+  }, [summary, isEmployee]);
 
   // Comparison: tax if NO expenses were deducted vs with deductibles applied
+  // (only meaningful for the self-employed model — employee reliefs aren't expense-driven)
   const taxWithoutDeductions = useMemo(() => {
-    if (summary.income <= 0) return null;
+    if (summary.income <= 0 || isEmployee) return null;
     return estimateSelfEmployedTax(summary.income, 0);
-  }, [summary]);
+  }, [summary, isEmployee]);
 
   const taxSaved = useMemo(() => {
     if (!taxEstimate || !taxWithoutDeductions) return 0;
     return Math.max(0, taxWithoutDeductions.annualTax - taxEstimate.annualTax);
   }, [taxEstimate, taxWithoutDeductions]);
+
+  // Year-over-year: equivalent period one year earlier, computed from the
+  // already-fetched transaction set (no extra query needed).
+  const priorRange = useMemo(
+    () => ({ start: priorYearDate(startDate), end: priorYearDate(endDate) }),
+    [startDate, endDate]
+  );
+  const priorSummary = useMemo(
+    () => summarize(transactions.filter(t => t.date >= priorRange.start && t.date <= priorRange.end)),
+    [transactions, priorRange]
+  );
+  const priorTaxEstimate = useMemo(() => {
+    if (priorSummary.income <= 0) return null;
+    return isEmployee
+      ? estimateEmployeeTax({ grossAnnual: priorSummary.income })
+      : estimateSelfEmployedTax(priorSummary.income, priorSummary.deductible);
+  }, [priorSummary, isEmployee]);
+
+  // VAT estimate for registered businesses: 7.5% output on income,
+  // 7.5% input on deductible expenses (recoverable only if VAT-registered).
+  const vatEstimate = useMemo(() => {
+    if (profile?.user_type !== "business" || summary.income <= 0) return null;
+    return estimateVat(summary.income, summary.deductible);
+  }, [profile?.user_type, summary]);
 
   const opportunities = useMemo(() => {
     if (!taxEstimate) return [];
@@ -303,14 +380,46 @@ export default function ReportsPage() {
         ))}
       </div>
 
-      {taxEstimate && taxWithoutDeductions && (
+      {/* Year-over-year comparison vs the equivalent prior-year period */}
+      {priorSummary.count > 0 && (
+        <div className="mb-6 p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+            vs same period last year ({priorRange.start} → {priorRange.end})
+          </p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {[
+              ["Income", summary.income, priorSummary.income, false],
+              ["Expenses", summary.expenseTotal, priorSummary.expenseTotal, true],
+              ["Net", summary.net, priorSummary.net, false],
+              ["Est. Tax", taxEstimate?.annualTax ?? 0, priorTaxEstimate?.annualTax ?? 0, true],
+            ].map(([label, cur, prev, invert]) => (
+              <div key={label as string}>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
+                <p className="text-lg font-bold">{formatMoney(Number(cur), currency)}</p>
+                <DeltaBadge current={Number(cur)} prior={Number(prev)} currency={currency} invertColor={Boolean(invert)} />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {taxEstimate && (
         <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-1">Estimated Tax Position (Nigeria PIT)</h2>
-          <p className="text-xs text-gray-500 mb-4">
-            Based on Finance Act 2023 bands. Estimate only — not tax advice.
+          <p className="text-xs text-gray-500 mb-1">
+            {isEmployee
+              ? "Employee model — PAYE-style consolidated relief (CRA + pension + NHF + NHIS)."
+              : "Self-employed / freelancer model — gross receipts minus deductible expenses."}
+            {" "}Based on Finance Act 2023 bands. Estimate only — not tax advice.
           </p>
+          {isEmployee && (
+            <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">
+              Pension, NHF and NHIS contributions aren&apos;t collected yet, so they&apos;re treated as ₦0 — taxable income (and tax) may be overstated. Add those details for a more accurate estimate.
+            </p>
+          )}
 
-          {/* What you could have paid vs what deductibles save you */}
+          {/* What you could have paid vs what deductibles save you (self-employed only) */}
+          {taxWithoutDeductions && (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
             <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Tax without deductions</p>
@@ -328,6 +437,18 @@ export default function ReportsPage() {
               <p className="text-xs text-gray-500 mt-1">≈ {summary.deductible > 0 ? ((taxSaved / summary.deductible) * 100).toFixed(0) : 0}% effective relief on deductible spend</p>
             </div>
           </div>
+          )}
+
+          {/* Employee vs self-employed model comparison */}
+          {altEstimate && (
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+              {isEmployee
+                ? "If this income is business receipts instead, the self-employed model gives "
+                : "If this income is employment income instead, the employee model gives "}
+              <strong>{formatMoney(altEstimate.annualTax, currency)}/yr</strong>
+              {" "}({formatMoney(altEstimate.monthlyTax, currency)}/mo).
+            </p>
+          )}
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
             <div>
@@ -347,6 +468,11 @@ export default function ReportsPage() {
               <p className="text-lg font-bold">{(taxEstimate.effectiveRate * 100).toFixed(1)}%</p>
             </div>
           </div>
+          {isEmployee ? (
+            <p className="text-xs text-gray-500 dark:text-gray-400 mb-4">
+              As an employee, tax is typically remitted monthly via PAYE by your employer — est. {formatMoney(taxEstimate.monthlyTax, currency)}/month.
+            </p>
+          ) : (
           <div className="mb-4">
             <h3 className="text-sm font-semibold mb-2">Quarterly remittance estimate (self-employed)</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
@@ -359,6 +485,7 @@ export default function ReportsPage() {
               ))}
             </div>
           </div>
+          )}
           {opportunities.length > 0 && (
             <div>
               <h3 className="text-sm font-semibold mb-2">Ways to reduce your tax</h3>
@@ -397,6 +524,36 @@ export default function ReportsPage() {
               </p>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* VAT estimate — businesses only */}
+      {vatEstimate && (
+        <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <h2 className="text-lg font-semibold mb-1">VAT Estimate (7.5%)</h2>
+          <p className="text-xs text-gray-500 mb-4">
+            Standard VAT rate under the Finance Act. Estimate only — assumes all income is standard-rated and expenses bear VAT.
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="bg-gray-50 dark:bg-[#1a2540] rounded-lg p-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Output VAT</p>
+              <p className="text-xl font-bold">{formatMoney(vatEstimate.outputVat, currency)}</p>
+              <p className="text-xs text-gray-500 mt-1">7.5% on {formatMoney(summary.income, currency)} income</p>
+            </div>
+            <div className="bg-gray-50 dark:bg-[#1a2540] rounded-lg p-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Input VAT</p>
+              <p className="text-xl font-bold">{formatMoney(vatEstimate.inputVat, currency)}</p>
+              <p className="text-xs text-gray-500 mt-1">7.5% on {formatMoney(summary.deductible, currency)} deductible expenses</p>
+            </div>
+            <div className="bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
+              <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Net VAT payable</p>
+              <p className="text-xl font-bold text-primary-600 dark:text-primary-400">{formatMoney(vatEstimate.netVat, currency)}</p>
+              <p className="text-xs text-gray-500 mt-1">Output − input</p>
+            </div>
+          </div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
+            Input VAT is only recoverable if your business is <strong>VAT-registered</strong> (₦25m+ annual turnover or voluntary registration) and your suppliers charged VAT. Exempt supplies (e.g. some financial/educational services) don&apos;t attract output VAT.
+          </p>
         </div>
       )}
 

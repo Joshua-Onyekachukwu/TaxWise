@@ -113,7 +113,10 @@ const SpendingOverview: React.FC<SpendingOverviewProps> = ({ data }) => {
             width={"100%"}
           />
         ) : (
-           <div className="text-gray-400 text-sm">No spending data available</div>
+           <div className="flex flex-col items-center justify-center text-gray-400">
+             <span className="material-symbols-outlined !text-4xl mb-2">pie_chart</span>
+             <span className="text-sm">No spending data available</span>
+           </div>
         )}
       </div>
 
