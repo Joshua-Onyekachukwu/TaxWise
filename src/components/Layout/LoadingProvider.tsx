@@ -1,7 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useTransition } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
 
 interface LoadingContextType {
   isLoading: boolean;
@@ -19,6 +19,22 @@ export const useLoading = () => useContext(LoadingContext);
 
 export const LoadingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [isLoading, setIsLoading] = useState(false);
+  const pathname = usePathname();
+
+  // Dismiss the overlay as soon as the route finishes transitioning.
+  // Previously nothing ever called stopLoading(), so the overlay stayed
+  // up indefinitely after the first sidebar click.
+  useEffect(() => {
+    setIsLoading(false);
+  }, [pathname]);
+
+  // Safety net: never let the overlay stick around longer than 15s
+  // (e.g. a failed navigation).
+  useEffect(() => {
+    if (!isLoading) return;
+    const t = setTimeout(() => setIsLoading(false), 15000);
+    return () => clearTimeout(t);
+  }, [isLoading]);
 
   const startLoading = () => setIsLoading(true);
   const stopLoading = () => setIsLoading(false);

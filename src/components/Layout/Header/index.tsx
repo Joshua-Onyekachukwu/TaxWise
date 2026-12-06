@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useRouter, usePathname } from "next/navigation";
@@ -13,7 +13,7 @@ const Header: React.FC<HeaderProps> = ({ toggleActive }) => {
   const [isProfileActive, setIsProfileActive] = useState(false);
   const router = useRouter();
   const pathname = usePathname();
-  const supabase = createClient();
+  const supabase = useMemo(() => createClient(), []);
 
   const getPageTitle = (path: string) => {
     if (path.startsWith("/dashboard/uploads")) return "Data Sources";
