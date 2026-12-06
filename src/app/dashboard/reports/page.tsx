@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { estimateSelfEmployedTax, taxOpportunities, quarterlyPayments } from "@/lib/tax/nigeria";
+import { formatMoney } from "@/lib/format";
 
 interface Tx {
   id: string;
@@ -37,6 +38,7 @@ function quarterStart(q: number): string {
 export default function ReportsPage() {
   const [transactions, setTransactions] = useState<Tx[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const currency = profile?.currency_code || "NGN";
   const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState(yearStart);
   const [endDate, setEndDate] = useState(todayStr);
@@ -258,7 +260,7 @@ export default function ReportsPage() {
         ].map(([label, value]) => (
           <div key={label as string} className="p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
             <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
-            <p className="text-xl font-bold">₦{Number(value).toLocaleString()}</p>
+            <p className="text-xl font-bold">{formatMoney(Number(value), currency)}</p>
           </div>
         ))}
       </div>
@@ -274,17 +276,17 @@ export default function ReportsPage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-5">
             <div className="bg-red-50 dark:bg-red-900/10 border border-red-200 dark:border-red-800 rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Tax without deductions</p>
-              <p className="text-xl font-bold text-red-600 dark:text-red-400">₦{taxWithoutDeductions.annualTax.toLocaleString()}</p>
+              <p className="text-xl font-bold text-red-600 dark:text-red-400">{formatMoney(taxWithoutDeductions.annualTax, currency)}</p>
               <p className="text-xs text-gray-500 mt-1">If every expense were non-deductible</p>
             </div>
             <div className="bg-green-50 dark:bg-green-900/10 border border-green-200 dark:border-green-800 rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Est. tax with deductions</p>
-              <p className="text-xl font-bold text-green-600 dark:text-green-400">₦{taxEstimate.annualTax.toLocaleString()}</p>
-              <p className="text-xs text-gray-500 mt-1">After ₦{summary.deductible.toLocaleString()} in deductible expenses</p>
+              <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatMoney(taxEstimate.annualTax, currency)}</p>
+              <p className="text-xs text-gray-500 mt-1">After {formatMoney(summary.deductible, currency)} in deductible expenses</p>
             </div>
             <div className="bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">You save</p>
-              <p className="text-xl font-bold text-primary-600 dark:text-primary-400">₦{taxSaved.toLocaleString()}</p>
+              <p className="text-xl font-bold text-primary-600 dark:text-primary-400">{formatMoney(taxSaved, currency)}</p>
               <p className="text-xs text-gray-500 mt-1">≈ {summary.deductible > 0 ? ((taxSaved / summary.deductible) * 100).toFixed(0) : 0}% effective relief on deductible spend</p>
             </div>
           </div>
@@ -292,15 +294,15 @@ export default function ReportsPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
             <div>
               <p className="text-sm text-gray-500">Taxable Income</p>
-              <p className="text-lg font-bold">₦{taxEstimate.taxableIncome.toLocaleString()}</p>
+              <p className="text-lg font-bold">{formatMoney(taxEstimate.taxableIncome, currency)}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500">Est. Annual Tax</p>
-              <p className="text-lg font-bold">₦{taxEstimate.annualTax.toLocaleString()}</p>
+              <p className="text-lg font-bold">{formatMoney(taxEstimate.annualTax, currency)}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500">Est. Monthly</p>
-              <p className="text-lg font-bold">₦{taxEstimate.monthlyTax.toLocaleString()}</p>
+              <p className="text-lg font-bold">{formatMoney(taxEstimate.monthlyTax, currency)}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500">Effective Rate</p>
@@ -313,7 +315,7 @@ export default function ReportsPage() {
               {quarterlyPayments(taxEstimate.annualTax, parseInt(endDate.slice(0, 4)) || undefined).map(q => (
                 <div key={q.quarter} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-2">
                   <p className="font-medium">{q.quarter} ({q.period})</p>
-                  <p>₦{q.amount.toLocaleString()}</p>
+                  <p>{formatMoney(q.amount, currency)}</p>
                   <p className="text-xs text-gray-500">due {q.dueDate}</p>
                 </div>
               ))}
@@ -328,7 +330,7 @@ export default function ReportsPage() {
                     <span className="font-medium">{o.title}</span>
                     {o.potentialSaving > 0 && (
                       <span className="ml-2 text-green-600 font-medium">
-                        ~₦{o.potentialSaving.toLocaleString()} potential saving
+                        ~{formatMoney(o.potentialSaving, currency)} potential saving
                       </span>
                     )}
                     <p className="text-gray-500 mt-0.5">{o.detail}</p>
@@ -377,7 +379,7 @@ export default function ReportsPage() {
                 <td className="p-3 max-w-xs truncate">{t.description}</td>
                 <td className="p-3">{t.categories?.name || "Uncategorized"}</td>
                 <td className={`p-3 text-right whitespace-nowrap ${t.type === "income" ? "text-green-600" : "text-red-600"}`}>
-                  {t.type === "income" ? "+" : "-"}₦{Number(t.amount).toLocaleString()}
+                  {t.type === "income" ? "+" : "-"}{formatMoney(Number(t.amount), currency)}
                 </td>
               </tr>
             ))}
