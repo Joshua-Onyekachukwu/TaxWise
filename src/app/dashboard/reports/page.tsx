@@ -38,6 +38,8 @@ function quarterStart(q: number): string {
 export default function ReportsPage() {
   const [transactions, setTransactions] = useState<Tx[]>([]);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [sharing, setSharing] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
   const currency = profile?.currency_code || "NGN";
   const [loading, setLoading] = useState(true);
   const [startDate, setStartDate] = useState(yearStart);
@@ -187,6 +189,31 @@ export default function ReportsPage() {
     URL.revokeObjectURL(url);
   };
 
+  const handleShare = async () => {
+    setSharing(true);
+    setShareUrl(null);
+    try {
+      const supabase = createClient();
+      const { data: { session } } = await supabase.auth.getSession();
+      const user = session?.user;
+      if (!user) return;
+      const { data, error } = await supabase
+        .from("report_shares")
+        .insert({ user_id: user.id, label: `Report ${startDate} to ${endDate}` })
+        .select("token")
+        .single();
+      if (error || !data) {
+        alert("Could not create share link: " + (error?.message || "unknown error"));
+        return;
+      }
+      const url = `${window.location.origin}/shared-report/${data.token}`;
+      setShareUrl(url);
+      await navigator.clipboard.writeText(url).catch(() => {});
+    } finally {
+      setSharing(false);
+    }
+  };
+
   if (loading) return <div className="p-8 text-white">Loading transactions…</div>;
 
   return (
@@ -233,8 +260,19 @@ export default function ReportsPage() {
               className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-[#1a2540]">
               Print
             </button>
+            <button onClick={handleShare} disabled={sharing}
+              className="px-4 py-2 border border-primary-500 text-primary-600 dark:text-primary-400 rounded-md hover:bg-primary-50 dark:hover:bg-primary-900/20 disabled:opacity-50"
+              title="Create a read-only share link for your accountant">
+              {sharing ? "Creating…" : "Share"}
+            </button>
           </div>
         </div>
+        {shareUrl && (
+          <p className="text-sm text-green-600 mb-4">
+            Share link copied to clipboard: <a href={shareUrl} target="_blank" rel="noreferrer" className="underline break-all">{shareUrl}</a>
+            <span className="block text-xs text-gray-500 mt-1">Read-only · expires in 30 days · anyone with the link can view this report</span>
+          </p>
+        )}
       </div>
 
       {/* Filer identity — appears on the printed report */}
