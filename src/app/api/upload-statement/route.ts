@@ -89,9 +89,28 @@ export async function POST(req: NextRequest) {
       const parser = new PDFParse({ data: buffer });
       const pdfData = await parser.getText();
       await parser.destroy();
-      const pdfText = pdfData.text || "";
+      let pdfText = pdfData.text || "";
       parsed = parsePdfText(pdfText);
       parsingProfile = { adapter: "pdf-generic" };
+
+      // OCR fallback for scanned / image-only PDFs: pdf-parse returns almost
+      // no text for these. OCR is SLOW (tesseract.js, seconds per page), so it
+      // only runs when embedded text is clearly insufficient (< 200 chars).
+      // Page count is capped inside ocrPdfToText to stay within function
+      // timeout budgets.
+      if (pdfText.trim().length < 200) {
+        try {
+          const { ocrPdfToText } = await import("@/lib/server/ocr");
+          const ocrText = await ocrPdfToText(Buffer.from(buffer), 8);
+          if (ocrText.trim().length >= 200) {
+            pdfText = ocrText;
+            parsed = parsePdfText(ocrText);
+            parsingProfile = { adapter: "pdf-ocr" };
+          }
+        } catch {
+          // OCR is best-effort; keep the (likely empty) pdf-parse result.
+        }
+      }
 
       // Bank-specific parsers: when the statement identifies a supported bank
       // and a bank parser extracts MORE transactions than the generic parser,
