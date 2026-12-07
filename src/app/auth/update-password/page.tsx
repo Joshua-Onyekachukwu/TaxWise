@@ -25,10 +25,10 @@ export default function UpdatePasswordPage() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
-      <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold text-center">Update Password</h2>
-        <p className="text-center text-gray-600">Enter your new password below.</p>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-[#0f1217]">
+      <div className="w-full max-w-md p-8 space-y-6 bg-[#181d26] border border-[#2a333e] rounded-2xl shadow-xl">
+        <h2 className="text-2xl font-bold text-center text-white">Update Password</h2>
+        <p className="text-center text-[#8b95a7]">Enter your new password below.</p>
         <div className="space-y-4">
           <div>
             <label htmlFor="password" className="sr-only">New Password</label>
@@ -37,7 +37,7 @@ export default function UpdatePasswordPage() {
               name="password"
               type="password"
               required
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-[#2a333e] rounded-lg bg-[#1f252f] text-white focus:outline-none focus:ring-2 focus:ring-[#864ffe]"
               placeholder="New Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -45,7 +45,7 @@ export default function UpdatePasswordPage() {
           </div>
           <button
             onClick={handleUpdatePassword}
-            className="w-full px-4 py-2 font-semibold text-white bg-blue-600 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 font-semibold text-white bg-[#864ffe] rounded-lg hover:bg-[#7c31f6] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#864ffe]"
           >
             Update Password
           </button>

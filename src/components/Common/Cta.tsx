@@ -29,12 +29,16 @@ const ctaData: CtaData = {
 
 const Cta: React.FC = () => {
   return (
-    <div className="pb-[70px] md:pb-[90px] lg:pb-[110px] xl:pb-[130px] 2xl:pb-[160px]">
-      <div className="container sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1308px] mx-auto px-[12px]">
-        <div className="bg-purple-600 rounded-[15px] relative z-[1] px-[20px] md:px-[50px] lg:px-[80px] py-[40px] md:py-[60px] lg:py-[80px] overflow-hidden text-center">
-          
+    <div className="pb-24 md:pb-32">
+      <div className="mx-auto max-w-[1290px] px-5">
+        <div className="relative overflow-hidden rounded-3xl border border-[#2a333e] bg-[#181d26] px-6 py-16 text-center md:px-16 md:py-24">
+          {/* Ambient glows */}
+          <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[560px] -translate-x-1/2 rounded-full bg-[#864ffe]/30 blur-[100px]" />
+          <div className="pointer-events-none absolute -bottom-24 right-0 h-56 w-56 rounded-full bg-[#83e7ee]/15 blur-[100px]" />
+          <div className="pointer-events-none absolute -bottom-24 left-0 h-56 w-56 rounded-full bg-[#c6f56f]/10 blur-[100px]" />
+
           {/* Background Shape */}
-          <div className="absolute top-0 right-0 -z-[1]">
+          <div className="absolute top-0 right-0 -z-[1] opacity-40">
             <Image
               src={ctaData.image.src}
               alt={ctaData.image.alt}
@@ -44,18 +48,18 @@ const Cta: React.FC = () => {
           </div>
 
           {/* Content */}
-          <div className="max-w-[630px] mx-auto">
-            <h2 className="!font-medium !text-white md:-tracking-[1px] !text-2xl md:!text-3xl lg:!text-4xl xl:!text-5xl !leading-[1.2] !mb-[15px]">
+          <div className="relative z-[1] mx-auto max-w-[640px]">
+            <h2 className="!text-3xl md:!text-5xl !font-semibold !leading-[1.1] !tracking-tight !text-white !mb-5">
               {ctaData.title}
             </h2>
             
-            <p className="text-white/80 md:text-[15px] lg:text-lg mb-[25px] md:mb-[35px]">
+            <p className="mb-10 text-base leading-relaxed text-[#b5b5b9] md:text-lg">
               {ctaData.description}
             </p>
 
             <Link
               href={ctaData.buttonHref}
-              className="inline-block font-medium md:text-base rounded-[30px] bg-white text-purple-600 py-[12px] md:py-[14px] px-[25px] md:px-[35px] transition-all hover:bg-gray-100 shadow-lg"
+              className="inline-flex items-center rounded-full bg-[#864ffe] px-8 py-4 text-sm font-semibold text-white shadow-[0_8px_40px_rgba(134,79,254,0.45)] transition-all duration-300 hover:bg-[#7c31f6] hover:shadow-[0_8px_50px_rgba(134,79,254,0.6)]"
             >
               {ctaData.buttonText}
             </Link>

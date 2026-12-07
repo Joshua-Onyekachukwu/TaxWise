@@ -114,11 +114,11 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0e19] text-white flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#0f1217] text-white flex items-center justify-center p-4">
       <div className="w-full max-w-xl">
         {/* Logo / brand */}
         <div className="flex items-center justify-center gap-2 mb-8">
-          <div className="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-lg bg-purple-600 flex items-center justify-center">
             <Landmark className="w-5 h-5 text-white" />
           </div>
           <span className="text-xl font-bold tracking-tight">TAXwise</span>
@@ -132,9 +132,9 @@ export default function OnboardingPage() {
                 <div
                   className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold border ${
                     i < step
-                      ? "bg-blue-600 border-blue-600 text-white"
+                      ? "bg-purple-600 border-purple-600 text-white"
                       : i === step
-                      ? "border-blue-600 text-blue-400 bg-blue-600/10"
+                      ? "border-purple-600 text-purple-400 bg-purple-600/10"
                       : "border-gray-700 text-gray-500"
                   }`}
                 >
@@ -149,19 +149,19 @@ export default function OnboardingPage() {
                 </span>
               </div>
               {i < STEPS.length - 1 && (
-                <div className="w-8 h-px bg-gray-800 mx-1" />
+                <div className="w-8 h-px bg-[#181d26] mx-1" />
               )}
             </React.Fragment>
           ))}
         </div>
 
         {/* Card */}
-        <div className="bg-[#111827] border border-gray-800 rounded-2xl p-6 md:p-8 shadow-xl">
+        <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl p-6 md:p-8 shadow-xl">
           {/* STEP 1 — Welcome */}
           {step === 0 && (
             <div className="space-y-6">
               <div className="text-center space-y-3">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-600/10 border border-blue-600/30 text-blue-400 text-xs font-medium">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-600/10 border border-purple-600/30 text-purple-400 text-xs font-medium">
                   <Sparkles className="w-3.5 h-3.5" />
                   First-time setup
                 </div>
@@ -178,13 +178,13 @@ export default function OnboardingPage() {
 
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { icon: <FileUp className="w-5 h-5 text-blue-400" />, label: "Upload statements" },
-                  { icon: <Sparkles className="w-5 h-5 text-blue-400" />, label: "Auto-categorize" },
-                  { icon: <Landmark className="w-5 h-5 text-blue-400" />, label: "Know your tax" },
+                  { icon: <FileUp className="w-5 h-5 text-purple-400" />, label: "Upload statements" },
+                  { icon: <Sparkles className="w-5 h-5 text-purple-400" />, label: "Auto-categorize" },
+                  { icon: <Landmark className="w-5 h-5 text-purple-400" />, label: "Know your tax" },
                 ].map((f) => (
                   <div
                     key={f.label}
-                    className="flex flex-col items-center gap-2 p-3 rounded-xl bg-[#0a0e19] border border-gray-800 text-center"
+                    className="flex flex-col items-center gap-2 p-3 rounded-xl bg-[#0f1217] border border-[#2a333e] text-center"
                   >
                     {f.icon}
                     <span className="text-xs text-gray-300">{f.label}</span>
@@ -207,8 +207,8 @@ export default function OnboardingPage() {
                         onClick={() => setCountryCode(c.code)}
                         className={`p-4 rounded-xl border text-left transition-all ${
                           selected
-                            ? "border-blue-600 bg-blue-600/10 ring-1 ring-blue-600"
-                            : "border-gray-800 bg-[#0a0e19] hover:border-gray-700"
+                            ? "border-purple-600 bg-purple-600/10 ring-1 ring-purple-600"
+                            : "border-gray-800 bg-[#0f1217] hover:border-gray-700"
                         }`}
                       >
                         <div className="text-sm font-semibold">{c.name}</div>
@@ -238,7 +238,7 @@ export default function OnboardingPage() {
                   type="button"
                   disabled={!canContinueStep1}
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
                 >
                   Continue
                   <ArrowRight className="w-4 h-4" />
@@ -267,7 +267,7 @@ export default function OnboardingPage() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g. Adaeze Okonkwo"
-                    className="w-full px-3 py-2.5 rounded-lg bg-[#0a0e19] border border-gray-800 text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#0f1217] border border-[#2a333e] text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
                   />
                 </div>
 
@@ -283,11 +283,11 @@ export default function OnboardingPage() {
                         onClick={() => setUserType(t.value)}
                         className={`p-3 rounded-xl border text-left transition-all ${
                           userType === t.value
-                            ? "border-blue-600 bg-blue-600/10 ring-1 ring-blue-600"
-                            : "border-gray-800 bg-[#0a0e19] hover:border-gray-700"
+                            ? "border-purple-600 bg-purple-600/10 ring-1 ring-purple-600"
+                            : "border-gray-800 bg-[#0f1217] hover:border-gray-700"
                         }`}
                       >
-                        <div className="text-blue-400 mb-1.5">{t.icon}</div>
+                        <div className="text-purple-400 mb-1.5">{t.icon}</div>
                         <div className="text-sm font-medium">{t.label}</div>
                         <div className="text-[11px] text-gray-500 mt-0.5">
                           {t.hint}
@@ -307,7 +307,7 @@ export default function OnboardingPage() {
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
                       placeholder="e.g. Okonkwo Ventures Ltd"
-                      className="w-full px-3 py-2.5 rounded-lg bg-[#0a0e19] border border-gray-800 text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                      className="w-full px-3 py-2.5 rounded-lg bg-[#0f1217] border border-[#2a333e] text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
                     />
                   </div>
                 )}
@@ -321,7 +321,7 @@ export default function OnboardingPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+234…"
-                    className="w-full px-3 py-2.5 rounded-lg bg-[#0a0e19] border border-gray-800 text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent"
+                    className="w-full px-3 py-2.5 rounded-lg bg-[#0f1217] border border-[#2a333e] text-white placeholder-gray-600 text-sm focus:outline-none focus:ring-2 focus:ring-purple-600 focus:border-transparent"
                   />
                 </div>
               </div>
@@ -339,7 +339,7 @@ export default function OnboardingPage() {
                   type="button"
                   disabled={!canContinueStep2}
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
                 >
                   Continue
                   <ArrowRight className="w-4 h-4" />
@@ -358,7 +358,7 @@ export default function OnboardingPage() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-gray-800 bg-[#0a0e19] divide-y divide-gray-800">
+              <div className="rounded-xl border border-[#2a333e] bg-[#0f1217] divide-y divide-[#2a333e]">
                 {[
                   { label: "Country", value: `${country.name} (${country.code})` },
                   { label: "Currency", value: `${country.currencySymbol} ${country.currency}` },
@@ -397,7 +397,7 @@ export default function OnboardingPage() {
                   type="button"
                   disabled={saving}
                   onClick={handleFinish}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-sm font-semibold transition-colors"
                 >
                   {saving ? (
                     <>

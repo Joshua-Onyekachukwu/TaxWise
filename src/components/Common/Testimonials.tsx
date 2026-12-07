@@ -132,7 +132,7 @@ const Testimonials: React.FC = () => {
       <i
         key={index}
         className={`ri-star-fill ${
-          index < rating ? "text-orange-400" : "text-gray-300"
+          index < rating ? "text-[#f9eb57]" : "text-[#3a4553]"
         }`}
       ></i>
     ));
@@ -150,7 +150,7 @@ const Testimonials: React.FC = () => {
             }
           }}
         >
-          <div className="relative w-full max-w-3xl p-4 bg-white rounded-lg dark:bg-[#0a0e19]">
+          <div className="relative w-full max-w-3xl p-4 bg-white rounded-lg dark:bg-[#0f1217]">
             {/* Close Button */}
             <button
               onClick={closeModal}
@@ -190,17 +190,17 @@ const Testimonials: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-[#f3ede6] dark:bg-[#0a0e19] py-[70px] md:py-[90px] lg:py-[110px] xl:py-[130px] 2xl:py-[160px]">
-        <div className="container sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1308px] mx-auto px-[12px]">
+      <div className="border-t border-[#2a333e]/60 bg-[#0f1217] py-24 md:py-32">
+        <div className="mx-auto max-w-[1290px] px-5">
           {/* Section Header */}
           <div className="mb-[30px] md:mb-[40px] lg:mb-[50px] xl:mb-[60px] 2xl:mb-[70px] text-center mx-auto md:max-w-[475px]">
-            <span className="inline-block bg-white dark:bg-dark text-purple-600 rounded-[30px] py-[6.5px] px-[18px] mb-[15px]">
+            <span className="mb-5 inline-flex items-center rounded-full border border-[#2a333e] bg-[#1f252f] px-4 py-1.5 text-xs font-medium text-[#c3b1ff]">
               {testimonialsData.sectionTitle.tag}
             </span>
-            <h2 className="!font-medium md:-tracking-[1px] !text-xl md:!text-2xl lg:!text-3xl xl:!text-5xl !leading-[1.2] !mb-[13px]">
+            <h2 className="!text-3xl md:!text-5xl !font-semibold !leading-[1.1] !tracking-tight !text-white !mb-[16px]">
               {testimonialsData.sectionTitle.title}
             </h2>
-            <p className="md:text-[15px] lg:text-md">
+            <p className="text-base leading-relaxed text-[#b5b5b9]">
               {testimonialsData.sectionTitle.description}
             </p>
           </div>
@@ -210,7 +210,7 @@ const Testimonials: React.FC = () => {
             {testimonialsData.videoTestimonials.map((testimonial) => (
               <div
                 key={testimonial.id}
-                className="relative z-[1] rounded-[15px]"
+                className="relative z-[1] overflow-hidden rounded-2xl border border-[#2a333e]"
               >
                 <Image
                   src={testimonial.image.src}
@@ -219,23 +219,23 @@ const Testimonials: React.FC = () => {
                   width={630}
                   height={408}
                 />
-                <div className="absolute left-0 right-0 bottom-0 px-[20px] md:px-[30px] lg:px-[60px] pb-[20px] md:pb-[30px] lg:pb-[45px] flex items-center justify-between">
+                <div className="absolute left-0 right-0 bottom-0 px-[20px] md:px-[30px] lg:px-[60px] pb-[20px] md:pb-[30px] lg:pb-[45px] flex items-center justify-between [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">
                   <div className="flex items-center gap-[13px] md:gap-[15px] lg:gap-[18px]">
                     <button
                       type="button"
                       onClick={() => openModal(testimonial.videoUrl)}
-                      className="flex items-center justify-center text-white w-[45px] h-[45px] lg:w-[50px] lg:h-[50px] rounded-full bg-purple-600 text-xl transition-all hover:bg-purple-500"
+                      className="flex items-center justify-center text-white w-[45px] h-[45px] lg:w-[50px] lg:h-[50px] rounded-full bg-[#864ffe] text-xl transition-all hover:bg-[#7c31f6] hover:shadow-[0_0_30px_rgba(134,79,254,0.5)]"
                     >
                       <i className="ri-play-large-fill"></i>
                     </button>
                     <div>
-                      <h3 className="!font-normal !text-md md:!text-lg !mb-[3px] !text-black">
+                      <h3 className="!text-base md:!text-lg !mb-1 !font-semibold !text-white">
                         {testimonial.name}
                       </h3>
-                      <span className="block text-">{testimonial.role}</span>
+                      <span className="block text-sm text-white/70">{testimonial.role}</span>
                     </div>
                   </div>
-                  <div className="flex items-center text-purple-500 leading-none text-md gap-[2px]">
+                  <div className="flex items-center text-[#f9eb57] leading-none text-md gap-[2px]">
                     {renderStars(testimonial.rating)}
                   </div>
                 </div>
@@ -248,12 +248,12 @@ const Testimonials: React.FC = () => {
             {testimonialsData.textTestimonials.map((testimonial) => (
               <div
                 key={testimonial.id}
-                className="p-[20px] md:p-[30px] xl:p-[40px] bg-white dark:bg-dark rounded-[15px]"
+                className="p-7 md:p-8 rounded-2xl border border-[#2a333e] bg-[#181d26]"
               >
                 <div className="flex items-center leading-none text-md gap-[2px] mb-[13px] md:mb-[20px]">
                   {renderStars(testimonial.rating)}
                 </div>
-                <p className="text-black dark:text-white">
+                <p className="text-[#eaeceb]">
                   {testimonial.quote}
                 </p>
                 <div className="flex items-center gap-[12px] mt-[15px] md:mt-[20px] lg:mt-[25px]">

@@ -117,7 +117,7 @@ const DeductiblesPage: React.FC = () => {
   }
 
   return (
-    <div className="p-6 bg-white dark:bg-[#0a0e19] text-gray-900 dark:text-white min-h-screen">
+    <div className="text-white min-h-[calc(100vh-220px)]">
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-3xl font-bold">Manage Deductibles</h1>
@@ -128,14 +128,14 @@ const DeductiblesPage: React.FC = () => {
         </div>
         <button
           onClick={() => setShowAll(!showAll)}
-          className="px-4 py-2 bg-gray-700 rounded-md hover:bg-gray-500 dark:hover:bg-gray-600 text-sm"
+          className="px-4 py-2 bg-[#1f252f] border border-[#2a333e] text-[#eaeceb] rounded-lg hover:bg-[#252d3a] text-sm transition-colors"
         >
           {showAll ? 'Show review items only' : 'Show all expenses'}
         </button>
       </div>
 
       {visibleTransactions.length === 0 ? (
-        <div className="bg-white dark:bg-[#15203c] rounded-lg shadow p-10 text-center">
+        <div className="bg-[#1f252f] rounded-lg shadow p-10 text-center">
           <span className="material-symbols-outlined !text-5xl text-gray-400 dark:text-gray-500 mb-3">savings</span>
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
             {transactions.length === 0 ? 'No expenses found' : 'Nothing to review'}
@@ -157,9 +157,9 @@ const DeductiblesPage: React.FC = () => {
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="min-w-full bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <table className="min-w-full bg-[#1f252f] rounded-lg shadow">
             <thead>
-              <tr className="bg-gray-100 dark:bg-[#1a2540]">
+              <tr className="bg-gray-100 dark:bg-[#1f252f]">
                 <th className="p-4 text-left">Date</th>
                 <th className="p-4 text-left">Description</th>
                 <th className="p-4 text-left">Amount</th>
@@ -169,7 +169,7 @@ const DeductiblesPage: React.FC = () => {
             </thead>
             <tbody>
               {visibleTransactions.map(tx => (
-                <tr key={tx.id} className="border-b border-gray-200 dark:border-gray-700">
+                <tr key={tx.id} className="border-b border-gray-200 dark:border-[#2a333e]">
                   <td className="p-4 whitespace-nowrap">{new Date(tx.date).toLocaleDateString()}</td>
                   <td className="p-4 max-w-md truncate">{tx.description}</td>
                   <td className={`p-4 whitespace-nowrap ${tx.type === 'income' ? 'text-green-500' : 'text-red-500'}`}>
@@ -179,7 +179,7 @@ const DeductiblesPage: React.FC = () => {
                     <select
                       value={tx.category_id || ''}
                       onChange={(e) => handleCategoryChange(tx.id, e.target.value)}
-                      className="bg-gray-100 dark:bg-[#1a2540] dark:text-white p-2 rounded border dark:border-gray-200 dark:border-gray-700"
+                      className="bg-gray-100 dark:bg-[#1f252f] dark:text-white p-2 rounded border dark:border-gray-200 dark:border-[#2a333e]"
                     >
                       <option value="">Uncategorized</option>
                       {categories.map(cat => (

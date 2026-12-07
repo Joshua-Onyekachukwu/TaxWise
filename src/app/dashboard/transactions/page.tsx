@@ -223,10 +223,10 @@ const TransactionsPage = () => {
   }, [categories]);
 
   return (
-    <div className="p-4 md:p-8">
+    <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Transactions</h1>
-        <Link href="/dashboard/transactions/new" className="px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700">
+        <Link href="/dashboard/transactions/new" className="px-4 py-2 text-sm font-medium text-white bg-[#864ffe] rounded-lg hover:bg-[#7c31f6] transition-colors">
           Add Transaction
         </Link>
       </div>
@@ -240,23 +240,23 @@ const TransactionsPage = () => {
             value={search}
             onChange={e => setSearch(e.target.value)}
             placeholder="Search descriptions…"
-            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white"
+            className="w-full pl-9 pr-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white"
           />
         </div>
         <select value={typeFilter} onChange={e => setTypeFilter(e.target.value as any)}
-          className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white">
+          className="px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white">
           <option value="all">All types</option>
           <option value="income">Income</option>
           <option value="expense">Expense</option>
         </select>
         <select value={deductibleFilter} onChange={e => setDeductibleFilter(e.target.value as any)}
-          className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white">
+          className="px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white">
           <option value="all">All deductibility</option>
           <option value="yes">Deductible only</option>
           <option value="no">Non-deductible</option>
         </select>
         <select value={categoryFilter} onChange={e => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white max-w-[200px]">
+          className="px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white max-w-[200px]">
           <option value="all">All categories</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
@@ -273,9 +273,9 @@ const TransactionsPage = () => {
 
       {!loading && !error && (
         <>
-          <div className="overflow-x-auto bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <div className="overflow-x-auto bg-[#1f252f] rounded-lg shadow">
             <table className="min-w-full divide-y divide-gray-200 dark:divide-gray-800">
-              <thead className="bg-gray-50 dark:bg-[#1a2540]">
+              <thead className="bg-[#1f252f]">
                 <tr>
                   <th className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Date</th>
                   <th className="px-6 py-3 text-xs font-medium tracking-wider text-left text-gray-500 uppercase">Description</th>
@@ -287,15 +287,15 @@ const TransactionsPage = () => {
               </thead>
               <tbody className="divide-y divide-gray-200 dark:divide-gray-800">
                 {transactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+                  <tr key={tx.id} className="hover:bg-[#1f252f]/60">
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-200 whitespace-nowrap">{new Date(tx.date).toLocaleDateString()}</td>
                     <td className="px-6 py-4 text-sm text-gray-900 dark:text-gray-200 max-w-xs truncate" title={tx.description}>{tx.description}</td>
                     <td className="px-6 py-4 text-sm whitespace-nowrap">
-                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${tx.category !== 'Uncategorized' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'}`}>
+                      <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${tx.category !== 'Uncategorized' ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300' : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300'}`}>
                         {tx.category}
                       </span>
                       {tx.is_deductible && tx.type === 'expense' && (
-                        <span className="ml-1 px-1.5 inline-flex text-[10px] font-semibold rounded bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300">ded.</span>
+                        <span className="ml-1 px-1.5 inline-flex text-[10px] font-semibold rounded bg-[#c6f56f]/15 text-[#c6f56f] dark:bg-green-900/40 dark:text-green-300">ded.</span>
                       )}
                     </td>
                     <td className={`px-6 py-4 text-sm font-medium text-right whitespace-nowrap ${tx.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
@@ -304,7 +304,7 @@ const TransactionsPage = () => {
                     <td className="px-6 py-4 text-sm text-center whitespace-nowrap">
                       <button
                         onClick={() => setSelected({ id: tx.id, label: `${tx.description} — ${new Date(tx.date).toLocaleDateString()}` })}
-                        className="inline-flex items-center gap-1 text-sm text-indigo-600 hover:text-indigo-800 dark:text-indigo-400"
+                        className="inline-flex items-center gap-1 text-sm text-purple-600 hover:text-purple-800 dark:text-purple-400"
                         title="Manage receipts"
                       >
                         <Paperclip className="h-4 w-4" />
@@ -312,7 +312,7 @@ const TransactionsPage = () => {
                       </button>
                     </td>
                     <td className="px-6 py-4 text-sm text-center whitespace-nowrap">
-                      <button onClick={() => openEdit(tx)} className="p-1 text-gray-400 hover:text-indigo-600 dark:hover:text-indigo-400" title="Edit">
+                      <button onClick={() => openEdit(tx)} className="p-1 text-gray-400 hover:text-purple-600 dark:hover:text-purple-400" title="Edit">
                         <Pencil className="h-4 w-4" />
                       </button>
                       <button onClick={() => handleDelete(tx)} className="p-1 text-gray-400 hover:text-red-600 dark:hover:text-red-400 ml-1" title="Delete">
@@ -331,12 +331,12 @@ const TransactionsPage = () => {
             {totalPages > 1 && (
               <div className="flex items-center gap-2">
                 <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}
-                  className="p-1.5 border border-gray-300 dark:border-gray-700 rounded disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+                  className="p-1.5 border border-gray-300 dark:border-[#2a333e] rounded disabled:opacity-40 hover:bg-[#1f252f]/60">
                   <ChevronLeft className="h-4 w-4" />
                 </button>
                 <span>Page {page + 1} of {totalPages}</span>
                 <button onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))} disabled={page >= totalPages - 1}
-                  className="p-1.5 border border-gray-300 dark:border-gray-700 rounded disabled:opacity-40 hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+                  className="p-1.5 border border-gray-300 dark:border-[#2a333e] rounded disabled:opacity-40 hover:bg-[#1f252f]/60">
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
@@ -354,7 +354,7 @@ const TransactionsPage = () => {
       {/* Edit modal */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-white dark:bg-[#15203c] rounded-lg shadow-xl w-full max-w-md p-6">
+          <div className="bg-[#1f252f] rounded-lg shadow-xl w-full max-w-md p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold">Edit Transaction</h3>
               <button onClick={() => setEditing(null)} className="text-gray-400 hover:text-gray-600"><X className="h-5 w-5" /></button>
@@ -363,25 +363,25 @@ const TransactionsPage = () => {
               <div>
                 <label className="block text-sm font-medium mb-1">Description</label>
                 <input type="text" value={editForm.description} onChange={e => setEditForm(f => ({ ...f, description: e.target.value }))}
-                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white" />
+                  className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white" />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium mb-1">Amount ({currency})</label>
                   <input type="number" step="0.01" min="0" value={editForm.amount} onChange={e => setEditForm(f => ({ ...f, amount: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white" />
+                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium mb-1">Date</label>
                   <input type="date" value={editForm.date} onChange={e => setEditForm(f => ({ ...f, date: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white" />
+                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-sm font-medium mb-1">Type</label>
                   <select value={editForm.type} onChange={e => setEditForm(f => ({ ...f, type: e.target.value }))}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white">
+                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white">
                     <option value="expense">Expense</option>
                     <option value="income">Income</option>
                   </select>
@@ -392,7 +392,7 @@ const TransactionsPage = () => {
                     const cat = categoryNames.get(e.target.value);
                     setEditForm(f => ({ ...f, category_id: e.target.value, is_deductible: cat ? cat.is_deductible : f.is_deductible }));
                   }}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white">
+                    className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md bg-[#0f1217] dark:text-white">
                     <option value="">Uncategorized</option>
                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
@@ -401,14 +401,14 @@ const TransactionsPage = () => {
               {editForm.type === 'expense' && (
                 <label className="flex items-center gap-2 text-sm">
                   <input type="checkbox" checked={editForm.is_deductible} onChange={e => setEditForm(f => ({ ...f, is_deductible: e.target.checked }))}
-                    className="rounded border-gray-300" />
+                    className="rounded border-[#2a333e] accent-[#864ffe]" />
                   Mark as tax-deductible
                 </label>
               )}
               <div className="flex justify-end gap-2 pt-2">
-                <button onClick={() => setEditing(null)} className="px-4 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md">Cancel</button>
+                <button onClick={() => setEditing(null)} className="px-4 py-2 text-sm border border-[#2a333e] text-[#b5b5b9] rounded-lg hover:bg-[#1f252f] transition-colors">Cancel</button>
                 <button onClick={handleSaveEdit} disabled={saving}
-                  className="px-4 py-2 text-sm bg-indigo-600 text-white rounded-md hover:bg-indigo-700 disabled:opacity-50">
+                  className="px-4 py-2 text-sm bg-purple-600 text-white rounded-md hover:bg-purple-700 disabled:opacity-50">
                   {saving ? 'Saving…' : 'Save'}
                 </button>
               </div>

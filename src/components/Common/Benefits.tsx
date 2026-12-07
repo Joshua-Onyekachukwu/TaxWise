@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import { Check } from "lucide-react";
 import Link from "next/link";
 
 // TypeScript interface for data structure
@@ -67,14 +68,14 @@ const benefitsData: BenefitsData = {
 
 const Benefits: React.FC = () => {
   return (
-    <div className="pt-[70px] md:pt-[90px] lg:pt-[110px] xl:pt-[130px] 2xl:pt-[160px]">
-      <div className="container sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1308px] mx-auto px-[12px]">
+    <div className="border-t border-[#2a333e]/60 py-24 md:py-32">
+      <div className="mx-auto max-w-[1290px] px-5">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-[25px] items-center">
           {/* Image Section */}
           <div className="text-center xl:max-w-[589px]">
             <Image
               src={benefitsData.image.src}
-              className="inline-block"
+              className="inline-block rounded-2xl border border-[#2a333e] shadow-[0_30px_80px_rgba(0,0,0,0.5)]"
               alt={benefitsData.image.alt}
               width={benefitsData.image.width}
               height={benefitsData.image.height}
@@ -83,15 +84,15 @@ const Benefits: React.FC = () => {
 
           {/* Content Section */}
           <div className="ltr:xl:pl-[50px] rtl:xl:pr-[50px]">
-            <span className="inline-block bg-[#f3ede6] dark:bg-[#0a0e19] text-purple-600 rounded-[30px] py-[6.5px] px-[18px] mb-[15px]">
+            <span className="mb-5 inline-flex items-center rounded-full border border-[#2a333e] bg-[#1f252f] px-4 py-1.5 text-xs font-medium text-[#c3b1ff]">
               {benefitsData.tag}
             </span>
             
-            <h2 className="!font-medium md:-tracking-[1px] !text-xl md:!text-2xl lg:!text-3xl xl:!text-5xl !leading-[1.2] !mb-[13px] md:max-w-[415px]">
+            <h2 className="!text-3xl md:!text-5xl !font-semibold !leading-[1.1] !tracking-tight !text-white !mb-[16px] md:max-w-[560px]">
               {benefitsData.title}
             </h2>
             
-            <p className="md:text-[15px] lg:text-md md:max-w-[520px]">
+            <p className="text-base leading-relaxed text-[#b5b5b9] md:max-w-[520px]">
               {benefitsData.description}
             </p>
 
@@ -100,14 +101,9 @@ const Benefits: React.FC = () => {
               {benefitsData.features.map((feature, index) => (
                 <div 
                   key={index}
-                  className="mb-[12px] md:mb-[17px] lg:mb-[23px] last:mb-0 flex items-center font-medium text-black dark:text-white text-[14px] md:text-md lg:text-lg gap-[12px] md:gap-[20px]"
+                  className="mb-4 flex items-center gap-4 text-[15px] font-medium text-white last:mb-0 md:mb-5 md:text-base"
                 >
-                  <Image
-                    src={feature.icon}
-                    alt={feature.alt}
-                    width={26}
-                    height={26}
-                  />
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#864ffe]/15 text-[#a585ff]"><Check size={14} strokeWidth={3} /></span>
                   {feature.text}
                 </div>
               ))}
@@ -116,7 +112,7 @@ const Benefits: React.FC = () => {
             {/* CTA Button */}
             <Link
               href={benefitsData.buttonHref}
-              className="inline-block font-medium md:text-base rounded-[30px] bg-purple-600 text-white py-[11.5px] md:py-[12.5px] lg:py-[13.5px] px-[22px] md:px-[25px] transition-all hover:bg-purple-500 hover:text-white"
+              className="inline-flex items-center rounded-full bg-[#864ffe] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_8px_30px_rgba(134,79,254,0.3)] transition-all duration-300 hover:bg-[#7c31f6]"
             >
               {benefitsData.buttonText} <span className="font-normal">{benefitsData.buttonSubtext}</span>
             </Link>

@@ -64,7 +64,7 @@ const OnboardingForm = ({ user, onComplete }: { user: any; onComplete: () => voi
         <form onSubmit={handleSubmit} className="space-y-4">
             <div>
                 <label htmlFor="userType" className="block text-sm font-medium text-white/90">I am a...</label>
-                <select id="userType" value={userType} onChange={(e) => setUserType(e.target.value)} className="block w-full px-3 py-2 mt-1 bg-white/10 border border-white/20 rounded-md shadow-sm text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                <select id="userType" value={userType} onChange={(e) => setUserType(e.target.value)} className="block w-full px-3 py-2 mt-1 bg-white/10 border border-white/20 rounded-md shadow-sm text-white focus:outline-none focus:ring-purple-500 focus:border-purple-500">
                     <option value="individual">Individual</option>
                     <option value="freelancer">Freelancer</option>
                     <option value="business">Small Business</option>
@@ -73,14 +73,14 @@ const OnboardingForm = ({ user, onComplete }: { user: any; onComplete: () => voi
             </div>
             <div>
                 <label htmlFor="currency" className="block text-sm font-medium text-white/90">My primary currency is...</label>
-                <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="block w-full px-3 py-2 mt-1 bg-white/10 border border-white/20 rounded-md shadow-sm text-white focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="block w-full px-3 py-2 mt-1 bg-white/10 border border-white/20 rounded-md shadow-sm text-white focus:outline-none focus:ring-purple-500 focus:border-purple-500">
                     <option value="NGN">Nigerian Naira (NGN)</option>
                     <option value="USD">US Dollar (USD)</option>
                     <option value="GBP">British Pound (GBP)</option>
                 </select>
                 {errors?.fieldErrors.currency_code && <p className="text-red-400 text-sm mt-1">{errors.fieldErrors.currency_code[0]}</p>}
             </div>
-            <button type="submit" disabled={isSubmitting} className="w-full px-4 py-2 text-indigo-900 bg-white rounded-md font-bold hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:bg-gray-400">
+            <button type="submit" disabled={isSubmitting} className="w-full px-4 py-2 text-purple-900 bg-white rounded-md font-bold hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:bg-gray-400">
                 {isSubmitting ? 'Saving...' : 'Complete Setup'}
             </button>
         </form>
@@ -133,7 +133,7 @@ const WelcomeBanner: React.FC = () => {
 
   if (loading) {
       return (
-        <div className="mb-[30px] p-[30px] rounded-2xl bg-gray-800">
+        <div className="mb-[30px] p-[30px] rounded-2xl bg-[#181d26]">
           <Skeleton className="h-8 w-1/2 mb-4" />
           <Skeleton className="h-6 w-3/4" />
         </div>
@@ -146,8 +146,8 @@ const WelcomeBanner: React.FC = () => {
   if (needsOnboarding) {
     return (
         <div
-            className="mb-[30px] p-[20px] md:p-[30px] rounded-2xl relative overflow-hidden shadow-sm border border-indigo-100 dark:border-indigo-900"
-            style={{ background: "linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)" }}
+            className="mb-[30px] p-[20px] md:p-[30px] rounded-2xl relative overflow-hidden shadow-sm border border-white/10"
+            style={{ background: "linear-gradient(120deg, #4a1599 0%, #864ffe 55%, #6d1fe2 100%)" }}
         >
             <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-white opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
             <div className="relative z-[1] flex items-center justify-center">
@@ -162,14 +162,14 @@ const WelcomeBanner: React.FC = () => {
       const userName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || "User";
       return (
         <div
-          className="mb-[30px] p-[20px] md:p-[30px] rounded-2xl relative overflow-hidden shadow-sm border border-indigo-100 dark:border-indigo-900"
-          style={{ background: "linear-gradient(135deg, #1E1B4B 0%, #312E81 100%)" }}
+          className="mb-[30px] p-[20px] md:p-[30px] rounded-2xl relative overflow-hidden shadow-sm border border-white/10"
+          style={{ background: "linear-gradient(120deg, #4a1599 0%, #864ffe 55%, #6d1fe2 100%)" }}
         >
           <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-white opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
           <div className="relative z-[1] grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
             <div>
                 <h1 className="text-2xl md:text-3xl lg:text-4xl font-bold !text-white mb-[10px] leading-tight capitalize">
-                    Welcome back, <span className="!text-indigo-200">{userName}</span>
+                    Welcome back, <span className="!text-purple-200">{userName}</span>
                 </h1>
                 <p className="text-white/80 text-sm md:text-base leading-relaxed">
                     Ready to get your taxes sorted? Let's start by uploading your latest bank statements.

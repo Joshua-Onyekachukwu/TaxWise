@@ -96,8 +96,9 @@ const AnalysisContent: React.FC = () => {
   };
 
   const chartOptions: ApexOptions = {
+    theme: { mode: "dark" },
     chart: { type: 'line', stacked: false, toolbar: { show: false } },
-    colors: ["#37D80A", "#FD5812", "#605DFF"],
+    colors: ["#37D80A", "#FD5812", "#864ffe"],
     dataLabels: { enabled: false },
     stroke: { width: [0, 0, 3], curve: 'smooth' },
     xaxis: { categories: monthlyData.categories },
@@ -125,7 +126,7 @@ const AnalysisContent: React.FC = () => {
   if (loading) return <div className="flex items-center justify-center min-h-[400px]"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-500"></div></div>;
 
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[25px] rounded-md min-h-[calc(100vh-140px)]">
+    <div className="rounded-2xl border border-[#2a333e] bg-[#181d26] p-6 md:p-8 min-h-[calc(100vh-140px)]">
       <div className="flex justify-between items-center mb-[25px]">
         <h2 className="text-xl font-bold text-black dark:text-white">
             {uploadId ? "Analysis Result" : "Financial Analysis"}
@@ -138,7 +139,7 @@ const AnalysisContent: React.FC = () => {
       </div>
 
       {/* Tax Readiness Callout */}
-      <div className="mb-[30px] bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg p-[25px] text-white flex flex-col md:flex-row items-center justify-between shadow-lg">
+      <div className="mb-[30px] bg-gradient-to-r from-purple-600 to-purple-600 rounded-lg p-[25px] text-white flex flex-col md:flex-row items-center justify-between shadow-lg">
         <div>
           <h3 className="text-xl font-bold mb-[5px]">Tax Readiness Check</h3>
           <p className="opacity-90 max-w-[500px]">
@@ -155,7 +156,7 @@ const AnalysisContent: React.FC = () => {
       </div>
 
       {/* Monthly Trend Chart */}
-      <div className="mb-[30px] border border-gray-100 dark:border-[#172036] rounded-md p-[20px]">
+      <div className="mb-[30px] border border-[#2a333e] rounded-md p-[20px]">
         <h3 className="text-lg font-semibold mb-[15px]">Monthly Cash Flow</h3>
         {monthlyData.categories.length > 0 ? (
             <Chart options={chartOptions} series={series} type="bar" height={350} />
@@ -172,9 +173,9 @@ const AnalysisContent: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[25px]">
         <div>
             <h3 className="text-lg font-semibold mb-[15px]">Largest Transactions</h3>
-            <div className="border border-gray-100 dark:border-[#172036] rounded-md overflow-hidden">
+            <div className="border border-[#2a333e] rounded-md overflow-hidden">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50 dark:bg-[#15203c]">
+                    <thead className="bg-[#1f252f]">
                         <tr>
                             <th className="p-3">Description</th>
                             <th className="p-3 text-right">Amount</th>
@@ -189,7 +190,7 @@ const AnalysisContent: React.FC = () => {
                             </tr>
                         ) : (
                             topExpenses.map(tx => (
-                            <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0">
+                            <tr key={tx.id} className="border-b border-[#2a333e] last:border-0">
                                 <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
                                 <td className="p-3 text-right font-medium">{formatMoney(Number(tx.amount), currency)}</td>
                             </tr>
@@ -201,9 +202,9 @@ const AnalysisContent: React.FC = () => {
 
         <div>
             <h3 className="text-lg font-semibold mb-[15px]">Income Sources</h3>
-            <div className="border border-gray-100 dark:border-[#172036] rounded-md overflow-hidden">
+            <div className="border border-[#2a333e] rounded-md overflow-hidden">
                 <table className="w-full text-left text-sm">
-                    <thead className="bg-gray-50 dark:bg-[#15203c]">
+                    <thead className="bg-[#1f252f]">
                         <tr>
                             <th className="p-3">Source</th>
                             <th className="p-3 text-right">Amount</th>
@@ -218,7 +219,7 @@ const AnalysisContent: React.FC = () => {
                             </tr>
                         ) : (
                             topIncome.map(tx => (
-                            <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0">
+                            <tr key={tx.id} className="border-b border-[#2a333e] last:border-0">
                                 <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
                                 <td className="p-3 text-right font-medium text-green-600">{formatMoney(Number(tx.amount), currency)}</td>
                             </tr>

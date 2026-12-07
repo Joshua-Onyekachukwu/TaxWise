@@ -171,10 +171,10 @@ const ReceiptManager: React.FC<ReceiptManagerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+      <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl shadow-2xl w-full max-w-lg max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2a333e]">
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Receipts</h2>
+            <h2 className="text-lg font-semibold text-white">Receipts</h2>
             <p className="text-sm text-gray-500 truncate max-w-xs">{transactionLabel}</p>
           </div>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600">
@@ -201,7 +201,7 @@ const ReceiptManager: React.FC<ReceiptManagerProps> = ({
                       <FileText className="h-5 w-5 text-gray-400 flex-shrink-0" />
                     )}
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate">{r.filename}</p>
+                      <p className="text-sm font-medium text-white truncate">{r.filename}</p>
                       <p className="text-xs text-gray-500">
                         {formatBytes(r.size_bytes)} · {new Date(r.created_at).toLocaleDateString()}
                       </p>
@@ -213,7 +213,7 @@ const ReceiptManager: React.FC<ReceiptManagerProps> = ({
                         href={r.signedUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="p-2 text-gray-500 hover:text-indigo-600"
+                        className="p-2 text-gray-500 hover:text-purple-600"
                         title="View / download"
                       >
                         <Download className="h-4 w-4" />
@@ -233,7 +233,7 @@ const ReceiptManager: React.FC<ReceiptManagerProps> = ({
           )}
         </div>
 
-        <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
+        <div className="px-6 py-4 border-t border-[#2a333e] flex items-center justify-between">
           <input
             ref={fileInputRef}
             type="file"
@@ -244,7 +244,7 @@ const ReceiptManager: React.FC<ReceiptManagerProps> = ({
           <button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-md hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-purple-600 rounded-md hover:bg-purple-700 disabled:opacity-50"
           >
             <Paperclip className="h-4 w-4" />
             {uploading ? 'Uploading...' : 'Attach Receipt'}

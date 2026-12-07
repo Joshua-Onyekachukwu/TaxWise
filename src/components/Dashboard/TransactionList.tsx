@@ -10,7 +10,7 @@ const transactions = [
 
 export const TransactionList: React.FC = () => {
   return (
-    <div className="p-6 bg-gray-800 rounded-lg">
+    <div className="p-6 bg-[#181d26] border border-[#2a333e] rounded-xl">
       <h2 className="text-xl font-semibold text-white mb-4">Recent Transactions</h2>
       <div className="overflow-x-auto">
         <table className="min-w-full text-white">

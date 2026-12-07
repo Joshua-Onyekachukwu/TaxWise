@@ -92,7 +92,7 @@ export default async function SharedReportPage({
   const year = new Date().getFullYear();
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0a0e19] py-10 px-4">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#0f1217] py-10 px-4">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
           <p className="text-xs text-gray-500 uppercase tracking-wide">Shared Tax Report{share.label ? ` — ${share.label}` : ""}</p>
@@ -101,7 +101,7 @@ export default async function SharedReportPage({
         </div>
 
         {/* Filer identity */}
-        <div className="mb-6 p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
+        <div className="mb-6 p-4 bg-[#1f252f] rounded-lg shadow">
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {profile?.full_name && <span><span className="text-gray-500">Name:</span> <strong>{profile.full_name}</strong></span>}
             {profile?.business_name && <span><span className="text-gray-500">Business:</span> <strong>{profile.business_name}</strong></span>}
@@ -120,7 +120,7 @@ export default async function SharedReportPage({
             ["Net", income - expenseTotal],
             ["Deductibles", deductible],
           ].map(([label, value]) => (
-            <div key={label as string} className="p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
+            <div key={label as string} className="p-4 bg-[#1f252f] rounded-lg shadow">
               <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
               <p className="text-xl font-bold">{formatMoney(Number(value), currency)}</p>
             </div>
@@ -128,7 +128,7 @@ export default async function SharedReportPage({
         </div>
 
         {taxEstimate && (
-          <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <div className="mb-6 p-6 bg-[#1f252f] rounded-lg shadow">
             <h2 className="text-lg font-semibold mb-1">Estimated Tax Position ({engine.config.name})</h2>
             <p className="text-xs text-gray-500 mb-1">
               {isEmployee
@@ -151,9 +151,9 @@ export default async function SharedReportPage({
                 <p className="text-xs text-gray-500 uppercase tracking-wide">Est. tax with deductions</p>
                 <p className="text-xl font-bold text-green-600 dark:text-green-400">{formatMoney(taxEstimate.annualTax, currency)}</p>
               </div>
-              <div className="bg-blue-50 dark:bg-blue-900/10 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+              <div className="bg-cyan-50 dark:bg-cyan-900/10 border border-cyan-200 dark:border-cyan-800 rounded-lg p-4">
                 <p className="text-xs text-gray-500 uppercase tracking-wide">Taxpayer saves</p>
-                <p className="text-xl font-bold text-blue-600 dark:text-blue-400">{formatMoney(taxSaved, currency)}</p>
+                <p className="text-xl font-bold text-cyan-600 dark:text-cyan-400">{formatMoney(taxSaved, currency)}</p>
               </div>
             </div>
             )}
@@ -193,7 +193,7 @@ export default async function SharedReportPage({
               <h3 className="text-sm font-semibold mb-2">{engine.config.remittanceCadence === "quarterly" ? "Quarterly" : "Monthly"} remittance estimate ({isEmployee ? "employee" : "self-employed"})</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                 {engine.remittanceSchedule(taxEstimate.annualTax, year).map(q => (
-                  <div key={q.label} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-2">
+                  <div key={q.label} className="text-sm bg-[#1f252f] rounded p-2">
                     <p className="font-medium">{q.label} ({q.period})</p>
                     <p>{formatMoney(q.amount, currency)}</p>
                     <p className="text-xs text-gray-500">due {q.dueDate}</p>
@@ -206,9 +206,9 @@ export default async function SharedReportPage({
         )}
 
         {/* Transactions */}
-        <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
+        <div className="bg-[#1f252f] rounded-lg shadow overflow-hidden">
           <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 dark:bg-[#1a2540]">
+            <thead className="bg-[#1f252f]">
               <tr>
                 <th className="p-3 text-left">Date</th>
                 <th className="p-3 text-left">Description</th>
@@ -220,7 +220,7 @@ export default async function SharedReportPage({
               {transactions.slice(0, 500).map(t => {
                 const cat = Array.isArray(t.categories) ? t.categories[0]?.name : t.categories?.name;
                 return (
-                  <tr key={t.id} className="border-t border-gray-100 dark:border-gray-800">
+                  <tr key={t.id} className="border-t border-[#2a333e]">
                     <td className="p-3 whitespace-nowrap">{t.date}</td>
                     <td className="p-3 max-w-xs truncate">{t.description}</td>
                     <td className="p-3">{cat || "Uncategorized"}</td>

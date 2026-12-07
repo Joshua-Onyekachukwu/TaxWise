@@ -70,7 +70,7 @@ export default async function BillingPage() {
   const isNgn = currencyCode.toUpperCase() === "NGN";
 
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[25px] rounded-md min-h-[calc(100vh-140px)]">
+    <div className="rounded-2xl border border-[#2a333e] bg-[#181d26] p-6 md:p-8 min-h-[calc(100vh-140px)]">
       <div className="mb-[25px]">
         <h2 className="text-xl font-bold text-black dark:text-white">
           Billing &amp; Subscription
@@ -90,10 +90,10 @@ export default async function BillingPage() {
 
       {/* Current plan card */}
       <section className="mb-[35px]">
-        <h3 className="text-lg font-semibold text-black dark:text-white mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+        <h3 className="text-lg font-semibold text-black dark:text-white mb-[15px] border-b border-[#2a333e] pb-[10px]">
           Current plan
         </h3>
-        <div className="bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg p-6 max-w-[800px]">
+        <div className="bg-gray-50 dark:bg-[#181d26]/50 border border-gray-200 dark:border-[#2a333e] rounded-lg p-6 max-w-[800px]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-start gap-3">
               <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center shrink-0">
@@ -108,7 +108,7 @@ export default async function BillingPage() {
                     <span
                       className={`text-xs font-semibold uppercase px-2 py-0.5 rounded-full ${
                         status === "active"
-                          ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                          ? "bg-[#c6f56f]/15 text-[#c6f56f] dark:bg-green-900/30 dark:text-green-400"
                           : status === "past_due"
                             ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400"
                             : "bg-gray-200 text-gray-600 dark:bg-gray-700 dark:text-gray-300"
@@ -135,7 +135,7 @@ export default async function BillingPage() {
 
           {/* Manage subscription */}
           {isPaying && (
-            <div className="mt-5 pt-5 border-t border-gray-200 dark:border-gray-700">
+            <div className="mt-5 pt-5 border-t border-gray-200 dark:border-[#2a333e]">
               <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-1">
                 Manage subscription
               </h5>
@@ -157,7 +157,7 @@ export default async function BillingPage() {
 
       {/* Plan comparison */}
       <section>
-        <h3 className="text-lg font-semibold text-black dark:text-white mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+        <h3 className="text-lg font-semibold text-black dark:text-white mb-[15px] border-b border-[#2a333e] pb-[10px]">
           Plans
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-[25px]">
@@ -167,10 +167,10 @@ export default async function BillingPage() {
             return (
               <div
                 key={plan.id}
-                className={`rounded-[15px] px-[20px] py-[30px] md:px-[30px] border ${
+                className={`relative rounded-2xl border p-6 md:p-7 transition-all duration-300 ${
                   plan.popular
-                    ? "bg-[#f3ede6] dark:bg-[#0a0e19] border-purple-200 dark:border-[#172036]"
-                    : "bg-white dark:bg-[#0c1427] border-gray-100 dark:border-[#172036]"
+                    ? "border-[#864ffe]/60 bg-gradient-to-b from-[#864ffe]/15 to-[#181d26] shadow-[0_0_40px_rgba(134,79,254,0.12)]"
+                    : "border-[#2a333e] bg-[#181d26] hover:border-[#a585ff]/40"
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -184,19 +184,19 @@ export default async function BillingPage() {
                     {plan.tag}
                   </span>
                   {plan.popular && (
-                    <span className="inline-block bg-purple-600 text-white text-xs px-2 py-1 rounded-full">
+                    <span className="inline-block bg-[#864ffe] text-white text-xs px-3 py-1 rounded-full font-semibold">
                       Most Popular
                     </span>
                   )}
                   {isCurrent && (
-                    <span className="inline-block bg-green-600 text-white text-xs px-2 py-1 rounded-full">
+                    <span className="inline-block bg-[#c6f56f]/15 text-[#c6f56f] text-xs px-3 py-1 rounded-full font-semibold">
                       Current
                     </span>
                   )}
                 </div>
 
                 <div className="mt-[15px] md:mt-[20px] mb-[15px] md:mb-[25px]">
-                  <h4 className="!font-medium !text-3xl md:!text-[32px] !mb-[0] !leading-[1]">
+                  <h4 className="!text-3xl !font-semibold !text-white !mb-0 !leading-none tracking-tight">
                     {formatMoney(plan.priceNgn, "NGN")}
                     <span className="text-lg md:text-xl text-gray-500 font-normal">
                       {plan.interval === "forever" ? "/forever" : "/month"}
@@ -209,7 +209,7 @@ export default async function BillingPage() {
                   )}
                 </div>
 
-                <p className="md:text-[15px] text-sm text-gray-500 mb-[25px]">
+                <p className="text-sm leading-relaxed text-[#b5b5b9] mb-7">
                   {plan.description}
                 </p>
 
@@ -217,7 +217,7 @@ export default async function BillingPage() {
                   {plan.features.map((feature, index) => (
                     <div
                       key={index}
-                      className="flex items-center gap-[10px] mb-[12px] last:mb-0 md:text-[15px] text-sm text-black dark:text-white"
+                      className="flex items-center gap-[10px] mb-[12px] last:mb-0 text-sm text-[#eaeceb]"
                     >
                       <span className="material-symbols-outlined text-purple-500 !text-[18px]">
                         check
@@ -231,7 +231,7 @@ export default async function BillingPage() {
                   <button
                     type="button"
                     disabled
-                    className="block w-full text-center font-medium md:text-base rounded-[30px] py-[11.5px] md:py-[12.5px] px-[22px] md:px-[25px] bg-gray-100 text-gray-400 dark:bg-[#172036] dark:text-gray-500 cursor-not-allowed"
+                    className="block w-full text-center font-medium md:text-base rounded-full py-3 px-6 bg-[#1f252f] text-[#5d6a7d] cursor-not-allowed"
                   >
                     {isCurrent ? "Current plan" : "Free plan"}
                   </button>
@@ -239,7 +239,7 @@ export default async function BillingPage() {
                   <button
                     type="button"
                     disabled
-                    className="block w-full text-center font-medium md:text-base rounded-[30px] py-[11.5px] md:py-[12.5px] px-[22px] md:px-[25px] bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400 cursor-default"
+                    className="block w-full text-center font-medium md:text-base rounded-full py-3 px-6 bg-[#c6f56f]/15 text-[#c6f56f] cursor-default"
                   >
                     Current plan
                   </button>
@@ -247,10 +247,10 @@ export default async function BillingPage() {
                   <SubscribeButton
                     planId={plan.id}
                     label={`Subscribe — ${formatMoney(plan.priceNgn, "NGN")}/mo`}
-                    className={`block w-full text-center font-medium md:text-base rounded-[30px] py-[11.5px] md:py-[12.5px] px-[22px] md:px-[25px] transition-all ${
+                    className={`block w-full text-center font-medium md:text-base rounded-full py-3 px-6 transition-all ${
                       plan.popular
-                        ? "bg-purple-600 text-white hover:bg-purple-500"
-                        : "bg-purple-100 text-purple-600 hover:bg-purple-200 dark:bg-[#172036] dark:text-white dark:hover:bg-[#202b46]"
+                        ? "bg-[#864ffe] text-white hover:bg-[#7c31f6] shadow-[0_8px_24px_rgba(134,79,254,0.3)]"
+                        : "border border-[#2a333e] bg-[#1f252f] text-white hover:border-[#a585ff]/50 hover:bg-[#252d3a]"
                     }`}
                   />
                 )}

@@ -225,14 +225,14 @@ const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[25px] rounded-md min-h-[calc(100vh-140px)]">
+    <div className="rounded-2xl border border-[#2a333e] bg-[#181d26] p-6 md:p-8 min-h-[calc(100vh-140px)]">
       <h2 className="text-xl font-bold text-black dark:text-white mb-[25px]">Account Settings</h2>
 
       <div className="max-w-[800px] space-y-[40px]">
         
         {/* Rules Section */}
         <section>
-             <div className="flex items-center justify-between mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+             <div className="flex items-center justify-between mb-[15px] border-b border-[#2a333e] pb-[10px]">
                 <div>
                     <h3 className="text-lg font-semibold text-black dark:text-white">Auto-Categorization Rules</h3>
                     <p className="text-sm text-gray-500">Create rules to automatically categorize transactions and skip AI processing.</p>
@@ -255,17 +255,17 @@ const SettingsPage: React.FC = () => {
 
         {/* Billing Section (Beta) */}
         <section>
-             <div className="flex items-center justify-between mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+             <div className="flex items-center justify-between mb-[15px] border-b border-[#2a333e] pb-[10px]">
                 <div>
                     <h3 className="text-lg font-semibold text-black dark:text-white flex items-center gap-2">
                         Billing & Subscription 
-                        <span className="bg-yellow-100 text-yellow-800 text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">Beta</span>
+                        <span className="bg-[#f9eb57]/15 text-[#f9eb57] text-[10px] px-2 py-0.5 rounded-full uppercase tracking-wider font-bold">Beta</span>
                     </h3>
                     <p className="text-sm text-gray-500">Manage your subscription plan and payment methods.</p>
                 </div>
              </div>
              
-             <div className="bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-6">
+             <div className="bg-gray-50 dark:bg-[#181d26]/50 border border-dashed border-gray-300 dark:border-[#2a333e] rounded-lg p-6">
                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                      <div className="flex items-start gap-3">
                          <div className="w-12 h-12 bg-gray-200 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0">
@@ -300,7 +300,7 @@ const SettingsPage: React.FC = () => {
 
         {/* Profile & Tax Details Section */}
         <section>
-            <div className="flex items-center justify-between mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+            <div className="flex items-center justify-between mb-[15px] border-b border-[#2a333e] pb-[10px]">
                 <div>
                     <h3 className="text-lg font-semibold text-black dark:text-white">Profile & Tax Details</h3>
                     <p className="text-sm text-gray-500">Used on your tax reports and accountant pack. TIN and tax office appear on official Nigerian returns.</p>
@@ -314,16 +314,16 @@ const SettingsPage: React.FC = () => {
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Full Name</label>
                         <input type="text" value={profile.full_name || ""} onChange={e => handleProfileChange("full_name", e.target.value)}
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Email</label>
-                        <input type="email" disabled value={userEmail} className="w-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2 text-sm text-gray-500 cursor-not-allowed" />
+                        <input type="email" disabled value={userEmail} className="w-full bg-gray-100 dark:bg-[#181d26] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm text-gray-500 cursor-not-allowed" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Country</label>
                         <select value={profile.country_code || "NG"} onChange={e => handleProfileChange("country_code", e.target.value)}
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm">
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm">
                             {supportedCountries().map(c => (
                                 <option key={c.code} value={c.code}>{c.name} ({c.currency})</option>
                             ))}
@@ -340,7 +340,7 @@ const SettingsPage: React.FC = () => {
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Taxpayer Type</label>
                         <select value={profile.user_type || ""} onChange={e => handleProfileChange("user_type", e.target.value)}
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm">
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm">
                             <option value="">Select…</option>
                             <option value="individual">Individual</option>
                             <option value="freelancer">Freelancer</option>
@@ -350,27 +350,27 @@ const SettingsPage: React.FC = () => {
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Phone</label>
                         <input type="tel" value={profile.phone || ""} onChange={e => handleProfileChange("phone", e.target.value)} placeholder="+234…"
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Business Name</label>
                         <input type="text" value={profile.business_name || ""} onChange={e => handleProfileChange("business_name", e.target.value)}
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">TIN</label>
                         <input type="text" value={profile.tin || ""} onChange={e => handleProfileChange("tin", e.target.value)} placeholder="Tax Identification Number"
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm" />
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Tax Office (LGA)</label>
                         <input type="text" value={profile.tax_office || ""} onChange={e => handleProfileChange("tax_office", e.target.value)} placeholder="e.g. Lagos Mainland"
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm" />
                     </div>
                     <div className="md:col-span-2">
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Business Address</label>
                         <input type="text" value={profile.business_address || ""} onChange={e => handleProfileChange("business_address", e.target.value)}
-                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm" />
+                            className="w-full bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm" />
                     </div>
                     <div className="md:col-span-2">
                         <button onClick={handleSaveProfile} disabled={profileSaving}
@@ -384,14 +384,14 @@ const SettingsPage: React.FC = () => {
 
         {/* Data & Privacy Section */}
         <section>
-            <div className="flex items-center justify-between mb-[15px] border-b border-gray-100 dark:border-gray-800 pb-[10px]">
+            <div className="flex items-center justify-between mb-[15px] border-b border-[#2a333e] pb-[10px]">
                 <div>
                     <h3 className="text-lg font-semibold text-black dark:text-white">Data &amp; Privacy</h3>
                     <p className="text-sm text-gray-500">Download a copy of your data or permanently delete your account.</p>
                 </div>
             </div>
 
-            <div className="bg-gray-50 dark:bg-gray-800/50 border border-dashed border-gray-300 dark:border-gray-700 rounded-lg p-6 space-y-6">
+            <div className="bg-gray-50 dark:bg-[#181d26]/50 border border-dashed border-gray-300 dark:border-[#2a333e] rounded-lg p-6 space-y-6">
                 {/* Export */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="flex items-start gap-3">
@@ -408,14 +408,14 @@ const SettingsPage: React.FC = () => {
                     <button
                         onClick={handleExportData}
                         disabled={exportLoading}
-                        className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="bg-white dark:bg-gray-700 border border-gray-300 dark:border-[#2a333e] text-gray-700 dark:text-gray-200 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-100 dark:hover:bg-gray-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         {exportLoading ? "Preparing…" : "Download"}
                     </button>
                 </div>
 
                 {/* Delete */}
-                <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                <div className="border-t border-gray-200 dark:border-[#2a333e] pt-6">
                     <div className="flex items-start gap-3 mb-4">
                         <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 rounded-full flex items-center justify-center shrink-0">
                             <i className="material-symbols-outlined text-red-500">delete_forever</i>
@@ -433,7 +433,7 @@ const SettingsPage: React.FC = () => {
                             value={deleteConfirmText}
                             onChange={e => setDeleteConfirmText(e.target.value)}
                             placeholder='Type "DELETE" to confirm'
-                            className="flex-1 bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm"
+                            className="flex-1 bg-[#0f1217] border border-gray-200 dark:border-[#2a333e] rounded p-2 text-sm"
                         />
                         <button
                             onClick={handleDeleteAccount}

@@ -100,7 +100,7 @@ const UploadDetailsPage: React.FC = () => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[25px] rounded-md min-h-[calc(100vh-140px)]">
+    <div className="rounded-2xl border border-[#2a333e] bg-[#181d26] p-6 md:p-8 min-h-[calc(100vh-140px)]">
       <div className="mb-[25px] flex items-center justify-between">
         <div>
            <div className="flex items-center gap-[10px] mb-[5px]">
@@ -113,7 +113,7 @@ const UploadDetailsPage: React.FC = () => {
              <h2 className="text-xl font-bold text-black dark:text-white">
                {uploadDetails?.filename || "Upload Details"}
              </h2>
-             <span className="px-[10px] py-[2px] rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+             <span className="px-[10px] py-[2px] rounded-full text-xs font-medium bg-[#83e7ee]/15 text-[#83e7ee]">
                {transactions.length} Transactions
              </span>
            </div>
@@ -143,10 +143,10 @@ const UploadDetailsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="border border-gray-100 dark:border-[#172036] rounded-md overflow-hidden">
+      <div className="border border-[#2a333e] rounded-md overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-gray-50 dark:bg-[#15203c] text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-gray-100 dark:border-[#172036]">
+            <tr className="bg-[#1f252f] text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-[#2a333e]">
               <th className="p-[15px]">Date</th>
               <th className="p-[15px]">Description</th>
               <th className="p-[15px]">Type</th>
@@ -157,7 +157,7 @@ const UploadDetailsPage: React.FC = () => {
           </thead>
           <tbody>
             {transactions.map((tx) => (
-              <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0 hover:bg-gray-50 dark:hover:bg-[#15203c] transition-colors">
+              <tr key={tx.id} className="border-b border-[#2a333e] last:border-0 hover:bg-[#1f252f]/60 transition-colors">
                 <td className="p-[15px] text-gray-500 text-sm whitespace-nowrap">
                   {tx.date}
                 </td>
@@ -166,7 +166,7 @@ const UploadDetailsPage: React.FC = () => {
                 </td>
                 <td className="p-[15px]">
                    <span className={`inline-block px-[8px] py-[2px] rounded-md text-xs font-medium ${
-                     tx.type === 'income' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'
+                     tx.type === 'income' ? 'bg-[#c6f56f]/15 text-[#c6f56f]' : 'bg-[#f9eb57]/15 text-[#f9eb57]'
                    }`}>
                      {tx.type}
                    </span>
@@ -175,7 +175,7 @@ const UploadDetailsPage: React.FC = () => {
                   {tx.type === 'expense' ? '-' : '+'}{format(Number(tx.amount))}
                 </td>
                 <td className="p-[15px]">
-                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                  <span className="text-xs text-[#8b95a7] bg-[#1f252f] px-2 py-1 rounded">
                     {tx.status}
                   </span>
                 </td>

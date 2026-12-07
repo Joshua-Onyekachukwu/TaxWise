@@ -55,7 +55,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#0c1427] w-full max-w-md rounded-lg shadow-xl p-6 relative">
+      <div className="bg-[#181d26] w-full max-w-md rounded-lg shadow-xl p-6 relative">
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
@@ -66,7 +66,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
         <h3 className="text-xl font-bold text-black dark:text-white mb-4">Create New Rule</h3>
         
         {error && (
-            <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded text-sm">
+            <div className="mb-4 p-3 bg-[#ff6d57]/10 border border-[#ff6d57]/40 text-[#ff6d57] rounded text-sm">
                 {error}
             </div>
         )}
@@ -80,7 +80,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
               type="text"
               required
               placeholder="e.g. Uber, Netflix"
-              className="w-full h-[45px] px-3 rounded border border-gray-300 dark:border-[#172036] bg-white dark:bg-[#15203c] text-black dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full h-[45px] px-3 rounded border border-gray-300 dark:border-[#2a333e] bg-[#1f252f] text-black dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
             />
@@ -92,7 +92,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
             </label>
             <select
               required
-              className="w-full h-[45px] px-3 rounded border border-gray-300 dark:border-[#172036] bg-white dark:bg-[#15203c] text-black dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full h-[45px] px-3 rounded border border-gray-300 dark:border-[#2a333e] bg-[#1f252f] text-black dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
             >
@@ -122,7 +122,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 px-4 border border-gray-300 dark:border-[#172036] rounded text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-[#15203c] transition-colors font-medium"
+              className="flex-1 py-2 px-4 border border-gray-300 dark:border-[#2a333e] rounded text-gray-700 dark:text-gray-300 hover:bg-[#1f252f]/60 transition-colors font-medium"
             >
               Cancel
             </button>

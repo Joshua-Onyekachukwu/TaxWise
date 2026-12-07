@@ -22,8 +22,8 @@ const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
       icon: "attach_money",
       trend: "increase", // You can calculate trend if you have previous month data
       trendValue: "+0%", // Placeholder
-      bgClass: "text-success-600 bg-success-50",
-      trendClass: "text-success-700 border-success-300 bg-success-100",
+      bgClass: "text-[#c6f56f] bg-[#c6f56f]/15",
+      trendClass: "text-[#c6f56f] border-[#2a333e] bg-[#1f252f]",
     },
     {
       title: "Total Expenses",
@@ -31,8 +31,8 @@ const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
       icon: "account_balance_wallet",
       trend: "decrease",
       trendValue: "-0%",
-      bgClass: "text-purple-600 bg-purple-50",
-      trendClass: "text-success-700 border-success-300 bg-success-100",
+      bgClass: "text-[#a585ff] bg-[#a585ff]/15",
+      trendClass: "text-[#c6f56f] border-[#2a333e] bg-[#1f252f]",
     },
     {
       title: "Tax Deductibles",
@@ -40,8 +40,8 @@ const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
       icon: "savings",
       trend: "increase",
       trendValue: "+0%",
-      bgClass: "text-orange-600 bg-orange-50",
-      trendClass: "text-success-700 border-success-300 bg-success-100",
+      bgClass: "text-[#f9eb57] bg-[#f9eb57]/15",
+      trendClass: "text-[#c6f56f] border-[#2a333e] bg-[#1f252f]",
     },
     {
       title: "Est. Tax Saved",
@@ -49,8 +49,8 @@ const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
       icon: "verified",
       trend: "increase",
       trendValue: "15%",
-      bgClass: "text-green-600 bg-green-50",
-      trendClass: "text-green-700 border-green-300 bg-green-100",
+      bgClass: "text-[#83e7ee] bg-[#83e7ee]/15",
+      trendClass: "text-[#83e7ee] border-[#2a333e] bg-[#1f252f]",
     },
   ];
 
@@ -60,7 +60,7 @@ const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
         {statsData.map((stat, index) => (
           <div
             key={index}
-            className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-md shadow-sm border border-gray-100 dark:border-[#172036]"
+            className="bg-[#181d26] border border-[#2a333e] rounded-xl p-5 transition-colors hover:border-[#a585ff]/30"
           >
             <div className="flex justify-between items-start">
               <div>
@@ -72,7 +72,7 @@ const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
                 </h5>
               </div>
               <div
-                className={`w-[50px] h-[50px] flex items-center justify-center rounded-full ${stat.bgClass}`}
+                className={`flex h-11 w-11 items-center justify-center rounded-xl ${stat.bgClass}`}
               >
                 <i className="material-symbols-outlined !text-[24px]">{stat.icon}</i>
               </div>

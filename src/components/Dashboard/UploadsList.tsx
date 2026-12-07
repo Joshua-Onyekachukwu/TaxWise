@@ -13,9 +13,9 @@ interface Upload {
 }
 
 const statusStyles: Record<string, string> = {
-  completed: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+  completed: 'bg-[#c6f56f]/15 text-[#c6f56f] dark:bg-green-900/30 dark:text-green-400',
   processing: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  waiting_input: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  waiting_input: 'bg-[#83e7ee]/15 text-[#83e7ee] dark:bg-cyan-900/30 dark:text-cyan-400',
   failed: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
 };
 
@@ -44,7 +44,7 @@ export const UploadsList: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-[#15203c] rounded-lg shadow p-8 flex items-center justify-center gap-3 text-gray-500 dark:text-gray-400">
+      <div className="bg-[#1f252f] rounded-lg shadow p-8 flex items-center justify-center gap-3 text-gray-500 dark:text-gray-400">
         <span className="inline-block w-5 h-5 border-2 border-primary-500 border-t-transparent rounded-full animate-spin" />
         Loading uploads…
       </div>
@@ -52,7 +52,7 @@ export const UploadsList: React.FC = () => {
   }
 
   return (
-    <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
+    <div className="bg-[#1f252f] rounded-lg shadow overflow-hidden">
       {uploads.length === 0 ? (
         <div className="p-10 text-center">
           <span className="material-symbols-outlined !text-5xl text-gray-400 dark:text-gray-500 mb-3">folder_open</span>
@@ -71,7 +71,7 @@ export const UploadsList: React.FC = () => {
       ) : (
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 dark:bg-[#1a2540]">
+            <thead className="bg-[#1f252f]">
               <tr>
                 <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">File Name</th>
                 <th className="py-3 px-4 text-left font-medium text-gray-600 dark:text-gray-300">Type</th>
@@ -81,7 +81,7 @@ export const UploadsList: React.FC = () => {
             </thead>
             <tbody>
               {uploads.map(upload => (
-                <tr key={upload.id} className="border-t border-gray-100 dark:border-gray-800 hover:bg-gray-50 dark:hover:bg-[#1a2540]/50">
+                <tr key={upload.id} className="border-t border-[#2a333e] hover:bg-[#1f252f]/60/50">
                   <td className="py-3 px-4">
                     <Link href={`/dashboard/uploads/${upload.id}`} className="text-primary-500 hover:underline font-medium">
                       {upload.filename}
@@ -89,7 +89,7 @@ export const UploadsList: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 uppercase text-gray-500 dark:text-gray-400">{upload.file_type}</td>
                   <td className="py-3 px-4">
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusStyles[upload.status] || 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'}`}>
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${statusStyles[upload.status] || 'bg-gray-100 text-gray-600 dark:bg-[#181d26] dark:text-gray-400'}`}>
                       {upload.status.replace('_', ' ')}
                     </span>
                   </td>

@@ -18,11 +18,11 @@ const StatCard: React.FC<StatCardProps> = ({
   trend,
   trendValue,
   iconName,
-  iconColor = "text-purple-600",
-  iconBg = "bg-purple-100",
+  iconColor = "text-[#a585ff]",
+  iconBg = "bg-[#864ffe]/15",
 }) => {
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-[10px] shadow-sm border border-gray-100 dark:border-[#172036]">
+    <div className="bg-[#181d26] border border-[#2a333e] rounded-xl p-5 transition-colors hover:border-[#a585ff]/30">
       <div className="flex justify-between items-start mb-[15px]">
         <div>
           <span className="block text-gray-500 dark:text-gray-400 text-sm font-medium mb-[5px]">
@@ -34,7 +34,7 @@ const StatCard: React.FC<StatCardProps> = ({
         </div>
         {iconName && (
           <div
-            className={`w-[45px] h-[45px] rounded-full flex items-center justify-center ${iconBg} ${iconColor}`}
+            className={`flex h-10 w-10 items-center justify-center rounded-xl ${iconBg} ${iconColor}`}
           >
             <i className={`material-symbols-outlined !text-[24px]`}>
               {iconName}

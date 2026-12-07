@@ -40,7 +40,7 @@ const AccountFilter: React.FC = () => {
 
     return (
         <select 
-            className="bg-white dark:bg-[#15203c] border border-gray-200 dark:border-[#172036] rounded-md px-3 py-2 text-sm text-gray-700 dark:text-gray-300 outline-none focus:border-primary-500"
+            className="bg-[#1f252f] border border-[#2a333e] rounded-lg px-3 py-2 text-sm text-[#eaeceb] outline-none focus:border-[#a585ff] transition-colors"
             value={currentAccount}
             onChange={handleChange}
         >

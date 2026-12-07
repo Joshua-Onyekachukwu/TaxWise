@@ -18,10 +18,10 @@ interface RulesTableProps {
 
 const RulesTable: React.FC<RulesTableProps> = ({ rules, onDelete }) => {
   return (
-    <div className="overflow-x-auto border border-gray-100 dark:border-[#172036] rounded-md">
-      <table className="w-full text-left border-collapse bg-white dark:bg-[#0c1427]">
+    <div className="overflow-x-auto border border-[#2a333e] rounded-md">
+      <table className="w-full text-left border-collapse bg-[#181d26]">
         <thead>
-          <tr className="bg-gray-50 dark:bg-[#15203c] text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-gray-100 dark:border-[#172036]">
+          <tr className="bg-[#1f252f] text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-[#2a333e]">
             <th className="p-[15px]">When Description Contains</th>
             <th className="p-[15px]">Set Category To</th>
             <th className="p-[15px]">Mark Deductible?</th>
@@ -31,7 +31,7 @@ const RulesTable: React.FC<RulesTableProps> = ({ rules, onDelete }) => {
         <tbody>
           {rules.length > 0 ? (
             rules.map((rule) => (
-              <tr key={rule.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0 hover:bg-gray-50 dark:hover:bg-[#15203c] transition-colors">
+              <tr key={rule.id} className="border-b border-[#2a333e] last:border-0 hover:bg-[#1f252f]/60 transition-colors">
                 <td className="p-[15px] text-black dark:text-white font-medium">
                   "{rule.match_pattern}"
                 </td>
@@ -42,7 +42,7 @@ const RulesTable: React.FC<RulesTableProps> = ({ rules, onDelete }) => {
                   {rule.action_deductible ? (
                     <span className="text-green-600 text-xs font-bold bg-green-100 px-2 py-1 rounded">Yes</span>
                   ) : (
-                    <span className="text-gray-500 text-xs bg-gray-100 px-2 py-1 rounded">No</span>
+                    <span className="text-[#8b95a7] text-xs bg-[#1f252f] px-2 py-1 rounded">No</span>
                   )}
                 </td>
                 <td className="p-[15px] text-right">

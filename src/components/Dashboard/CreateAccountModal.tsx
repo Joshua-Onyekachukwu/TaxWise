@@ -52,7 +52,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-gray-800 p-8 rounded-lg shadow-lg w-full max-w-md">
+      <div className="bg-[#181d26] border border-[#2a333e] p-8 rounded-2xl shadow-2xl w-full max-w-md">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-2xl font-semibold text-white">Create New Account</h2>
           <button onClick={onClose} className="text-white text-2xl">&times;</button>
@@ -61,26 +61,26 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
           {error && <p className="text-red-500 mb-4">{error}</p>}
           <div className="mb-4">
             <label className="block text-white mb-2">Account Name</label>
-            <input type="text" value={accountName} onChange={(e) => setAccountName(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" required />
+            <input type="text" value={accountName} onChange={(e) => setAccountName(e.target.value)} className="w-full p-2 rounded bg-[#1f252f] border border-[#2a333e] text-white" required />
           </div>
           <div className="mb-4">
             <label className="block text-white mb-2">Bank Name</label>
-            <input type="text" value={bankName} onChange={(e) => setBankName(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" required />
+            <input type="text" value={bankName} onChange={(e) => setBankName(e.target.value)} className="w-full p-2 rounded bg-[#1f252f] border border-[#2a333e] text-white" required />
           </div>
           <div className="mb-4">
             <label className="block text-white mb-2">Account Number</label>
-            <input type="text" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white" />
+            <input type="text" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} className="w-full p-2 rounded bg-[#1f252f] border border-[#2a333e] text-white" />
           </div>
           <div className="mb-4">
             <label className="block text-white mb-2">Currency</label>
-            <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full p-2 rounded bg-gray-700 text-white">
+            <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full p-2 rounded bg-[#1f252f] border border-[#2a333e] text-white">
               <option value="NGN">NGN — Nigerian Naira</option>
               <option value="USD">USD — US Dollar</option>
               <option value="GBP">GBP — British Pound</option>
               <option value="EUR">EUR — Euro</option>
             </select>
           </div>
-          <button type="submit" disabled={isSubmitting} className="w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 disabled:bg-gray-500">
+          <button type="submit" disabled={isSubmitting} className="w-full bg-[#864ffe] text-white py-2.5 rounded-lg hover:bg-[#7c31f6] font-medium transition-colors disabled:bg-gray-500">
             {isSubmitting ? 'Creating...' : 'Create Account'}
           </button>
         </form>

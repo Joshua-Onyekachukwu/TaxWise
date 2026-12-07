@@ -76,7 +76,7 @@ const SignUpForm: React.FC = () => {
 
   return (
     <>
-      <div className="auth-main-content bg-white dark:bg-[#0a0e19] py-[60px] md:py-[80px] lg:py-[120px] xl:py-[135px]">
+      <div className="auth-main-content bg-[#0f1217] py-[60px] md:py-[80px] lg:py-[120px] xl:py-[135px]">
         <div className="mx-auto px-[12.5px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1255px]">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-[25px] items-center">
             <div className="rounded-[25px] order-2 lg:order-1 relative w-full aspect-[646/804] hidden lg:block">
@@ -101,13 +101,13 @@ const SignUpForm: React.FC = () => {
                 <h1 className="!font-semibold !text-[22px] md:!text-xl lg:!text-2xl !mb-[5px] md:!mb-[7px]">
                   Sign Up to Taxwise
                 </h1>
-                <p className="font-medium lg:text-md text-[#445164] dark:text-gray-400">
+                <p className="font-medium lg:text-md text-[#8b95a7] dark:text-gray-400">
                   Start your journey to stress-free taxes
                 </p>
               </div>
 
               {error && (
-                <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+                <div className="mb-4 p-3 bg-[#ff6d57]/10 border border-[#ff6d57]/40 text-[#ff6d57] rounded">
                   {error}
                 </div>
               )}
@@ -117,7 +117,7 @@ const SignUpForm: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => handleSocialLogin('google')}
-                    className="flex items-center justify-center gap-3 w-full rounded-md transition-all py-[12px] px-[25px] text-black dark:text-white border border-[#D6DAE1] bg-white dark:bg-[#0a0e19] dark:border-[#172036] shadow-sm hover:border-purple-500 hover:shadow-md font-medium"
+                    className="flex items-center justify-center gap-3 w-full rounded-md transition-all py-[12px] px-[25px] text-black dark:text-white border border-[#2a333e] bg-[#0f1217] dark:border-[#2a333e] shadow-sm hover:border-purple-500 hover:shadow-md font-medium"
                   >
                     <Image
                       src="/images/icons/google.svg"
@@ -137,7 +137,7 @@ const SignUpForm: React.FC = () => {
                   </label>
                   <input
                     type="text"
-                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0c1427] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
+                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#2a333e] bg-[#181d26] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
                     placeholder="Enter your full name"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
@@ -151,7 +151,7 @@ const SignUpForm: React.FC = () => {
                   </label>
                   <input
                     type="email"
-                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0c1427] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
+                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#2a333e] bg-[#181d26] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
                     placeholder="example@taxwise.ng"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -165,7 +165,7 @@ const SignUpForm: React.FC = () => {
                   </label>
                   <input
                     type="password"
-                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#172036] bg-white dark:bg-[#0c1427] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
+                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#2a333e] bg-[#181d26] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
                     placeholder="Type password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

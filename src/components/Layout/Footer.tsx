@@ -3,84 +3,83 @@
 import React from "react";
 import Link from "next/link";
 
+const footerLink =
+  "relative inline-block text-sm text-[#b5b5b9] transition-colors hover:text-white before:absolute before:bottom-0 before:left-0 before:h-px before:w-full before:origin-right before:scale-x-0 before:bg-[#a585ff] before:transition-transform before:duration-500 before:content-[''] hover:before:origin-left hover:before:scale-x-100";
+
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="bg-[#f3ede6] dark:bg-[#0a0e19] pt-[60px] md:pt-[80px] pb-[30px]">
-      <div className="container sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1308px] mx-auto px-[12px]">
+    <footer className="border-t border-[#2a333e] bg-[#0d1017]">
+      <div className="mx-auto max-w-[1290px] px-5 py-16">
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-[30px] mb-[50px]">
+        <div className="mb-14 grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand Column */}
           <div>
-            <Link href="/" className="inline-block mb-[20px]">
-              <h2 className="text-2xl font-bold text-black dark:text-white">
-                Taxwise<span className="text-purple-600">.</span>
-              </h2>
+            <Link href="/" className="mb-5 inline-block">
+              <span className="text-2xl font-bold tracking-tight text-white">
+                Taxwise<span className="text-[#a585ff]">.</span>
+              </span>
             </Link>
-            <p className="mb-[20px] max-w-[280px]">
+            <p className="max-w-[280px] text-sm leading-relaxed text-[#8b95a7]">
               Making tax compliance simple, fast, and stress-free for Nigerian freelancers and businesses.
             </p>
           </div>
 
           {/* Product Links */}
           <div>
-            <h3 className="text-lg font-bold text-black dark:text-white mb-[20px]">Product</h3>
-            <ul className="space-y-[12px]">
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-wider text-white">Product</h3>
+            <ul className="space-y-3">
               <li>
-                <Link href="#" className="hover:text-purple-600 transition-colors">Features</Link>
+                <Link href="#features" className={footerLink}>Features</Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-purple-600 transition-colors">Pricing</Link>
+                <Link href="#pricing" className={footerLink}>Pricing</Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-purple-600 transition-colors">Security</Link>
+                <Link href="#how-it-works" className={footerLink}>How it Works</Link>
               </li>
             </ul>
           </div>
 
           {/* Company Links */}
           <div>
-            <h3 className="text-lg font-bold text-black dark:text-white mb-[20px]">Company</h3>
-            <ul className="space-y-[12px]">
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-wider text-white">Company</h3>
+            <ul className="space-y-3">
               <li>
-                <Link href="#" className="hover:text-purple-600 transition-colors">About Us</Link>
+                <Link href="/privacy" className={footerLink}>Privacy Policy</Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-purple-600 transition-colors">Contact</Link>
+                <Link href="/terms" className={footerLink}>Terms of Service</Link>
               </li>
               <li>
-                <Link href="/privacy" className="hover:text-purple-600 transition-colors">Privacy Policy</Link>
-              </li>
-              <li>
-                <Link href="/terms" className="hover:text-purple-600 transition-colors">Terms of Service</Link>
+                <Link href="/auth/sign-in" className={footerLink}>Sign In</Link>
               </li>
             </ul>
           </div>
 
           {/* Contact Info */}
           <div>
-            <h3 className="text-lg font-bold text-black dark:text-white mb-[20px]">Contact</h3>
-            <ul className="space-y-[12px]">
-              <li>
-                hello@taxwise.ng
-              </li>
-              <li>
-                Lagos, Nigeria
-              </li>
+            <h3 className="mb-5 text-sm font-semibold uppercase tracking-wider text-white">Contact</h3>
+            <ul className="space-y-3 text-sm text-[#b5b5b9]">
+              <li>hello@taxwise.ng</li>
+              <li>Lagos, Nigeria</li>
             </ul>
           </div>
         </div>
 
         {/* Copyright */}
-        <div className="border-t border-gray-200 dark:border-gray-800 pt-[30px] text-center">
-          <p className="mb-0">
+        <div className="border-t border-[#2a333e] pt-8 text-center">
+          <p className="text-sm text-[#8b95a7]">
             &copy; {currentYear} Taxwise. All rights reserved.
+          </p>
+          <p className="mt-2 text-xs text-[#5d6a7d]">
+            Taxwise is a record-organization tool — not tax advice.
           </p>
         </div>
 
       </div>
-    </div>
+    </footer>
   );
 };
 

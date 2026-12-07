@@ -2,167 +2,152 @@
 
 import React from "react";
 import LoadingLink from "@/components/Layout/LoadingLink";
-import Link from "next/link";
-import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { CreditCard } from "lucide-react";
+import {
+  LayoutDashboard,
+  FileUp,
+  BarChart3,
+  PiggyBank,
+  FileText,
+  CreditCard,
+  Settings,
+  Sparkles,
+  X,
+} from "lucide-react";
 
 interface SidebarProps {
   toggleActive: () => void;
 }
 
+const linkBase =
+  "sidemenu-link group flex items-center gap-3 rounded-lg py-2.5 pl-3 pr-4 text-sm font-medium transition-all duration-200 w-full text-left";
+const linkIdle =
+  "text-[#8b95a7] hover:text-white hover:bg-[#1f252f]";
+const linkActive = "text-white bg-[#1f252f]";
+
+interface NavItemProps {
+  href: string;
+  icon: React.ElementType;
+  label: string;
+  active: boolean;
+  exact?: boolean;
+}
+
+const NavLink: React.FC<NavItemProps> = ({ href, icon: Icon, label, active }) => {
+  const cls = `${linkBase} ${active ? linkActive : linkIdle}`;
+  const inner = (
+    <>
+      <Icon
+        size={19}
+        strokeWidth={active ? 2.2 : 1.8}
+        className={`shrink-0 transition-colors ${active ? "text-[#a585ff]" : "text-[#8b95a7] group-hover:text-[#c3b1ff]"}`}
+      />
+      {label}
+      {active && (
+        <span className="ml-auto h-1.5 w-1.5 rounded-full bg-[#864ffe]" />
+      )}
+    </>
+  );
+  return (
+    <li className="sidemenu-item mb-1 last:mb-0">
+      <LoadingLink href={href} className={cls}>{inner}</LoadingLink>
+    </li>
+  );
+};
+
 const Sidebar: React.FC<SidebarProps> = ({ toggleActive }) => {
   const pathname = usePathname();
 
-  return (
-    <div className="sidebar-area bg-white dark:bg-[#0c1427] fixed z-[7] top-0 h-screen transition-all rounded-r-md">
-      {/* Logo Section */}
-      <div className="logo bg-white dark:bg-[#0c1427] border-b border-gray-100 dark:border-[#172036] px-[25px] pt-[19px] pb-[15px] absolute z-[2] right-0 top-0 left-0">
-        <LoadingLink
-          href="/dashboard"
-          className="transition-none relative flex items-center outline-none"
-        >
-          <span className="font-bold text-black dark:text-white relative top-px text-xl">
-            Taxwise<span className="text-purple-600">.</span>
-          </span>
-        </LoadingLink>
+  const isActive = (href: string, exact = false) =>
+    exact ? pathname === href : pathname?.startsWith(href);
 
-        <button
-          type="button"
-          className="burger-menu inline-block absolute z-[3] top-[24px] ltr:right-[25px] rtl:left-[25px] transition-all hover:text-purple-500"
-          onClick={toggleActive}
-        >
-          <i className="material-symbols-outlined">close</i>
-        </button>
+  const item = (
+    href: string,
+    icon: React.ElementType,
+    label: string,
+    exact = false,
+  ) => (
+    <NavLink
+      key={href}
+      href={href}
+      icon={icon}
+      label={label}
+      active={isActive(href, exact)}
+    />
+  );
+
+  return (
+    <aside className="sidebar-area fixed left-0 top-0 z-[7] h-screen w-[260px] rounded-r-2xl border-r border-[#2a333e] bg-[#0d1017] transition-all">
+      {/* Logo Section */}
+      <div className="absolute right-0 left-0 top-0 z-[2] border-b border-[#2a333e] bg-[#0d1017] px-6 pb-4 pt-5">
+        <div className="flex items-center justify-between">
+          <LoadingLink
+            href="/dashboard"
+            className="relative flex items-center outline-none transition-none"
+          >
+            <span className="relative top-px text-xl font-bold tracking-tight text-white">
+              Taxwise<span className="text-[#a585ff]">.</span>
+            </span>
+          </LoadingLink>
+
+          <button
+            type="button"
+            className="inline-block transition-all hover:text-[#a585ff]"
+            onClick={toggleActive}
+            aria-label="Close sidebar"
+          >
+            <X size={20} />
+          </button>
+        </div>
       </div>
 
       {/* Menu Section */}
-      <div className="pt-[89px] px-[22px] pb-[20px] h-screen overflow-y-scroll sidebar-custom-scrollbar">
-        <div className="accordion">
-          <span className="block relative font-medium uppercase text-gray-400 mb-[8px] text-xs">
+      <div className="sidebar-custom-scrollbar h-screen overflow-y-auto px-4 pb-6 pt-[76px]">
+        <nav className="accordion">
+          <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5d6a7d]">
             Overview
           </span>
-
           <ul className="sidebar-sub-menu">
-            {/* Dashboard Home */}
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <LoadingLink
-                href="/dashboard"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname === "/dashboard" ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <i className="material-symbols-outlined transition-all ltr:mr-[10px] rtl:ml-[10px] !text-[22px]">
-                  dashboard
-                </i>
-                Dashboard
-              </LoadingLink>
-            </li>
+            {item("/dashboard", LayoutDashboard, "Dashboard", true)}
           </ul>
 
-          <span className="block relative font-medium uppercase text-gray-400 mt-[20px] mb-[8px] text-xs">
+          <span className="mb-2 mt-6 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5d6a7d]">
             Tax Management
           </span>
           <ul className="sidebar-sub-menu">
-            {/* Uploads */}
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <LoadingLink
-                href="/dashboard/uploads"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname?.startsWith("/dashboard/uploads") ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <i className="material-symbols-outlined transition-all ltr:mr-[10px] rtl:ml-[10px] !text-[22px]">
-                  upload_file
-                </i>
-                Uploads
-              </LoadingLink>
-            </li>
-
-            {/* Analysis */}
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <LoadingLink
-                href="/dashboard/analysis"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname?.startsWith("/dashboard/analysis") ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <i className="material-symbols-outlined transition-all ltr:mr-[10px] rtl:ml-[10px] !text-[22px]">
-                  analytics
-                </i>
-                Analysis
-              </LoadingLink>
-            </li>
-
-            {/* Deductibles */}
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <Link
-                href="/dashboard/deductibles"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname?.startsWith("/dashboard/deductibles") ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <i className="material-symbols-outlined transition-all ltr:mr-[10px] rtl:ml-[10px] !text-[22px]">
-                  savings
-                </i>
-                Deductibles
-              </Link>
-            </li>
-
-            {/* Tax Report */}
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <Link
-                href="/dashboard/reports"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname?.startsWith("/dashboard/reports") ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <i className="material-symbols-outlined transition-all ltr:mr-[10px] rtl:ml-[10px] !text-[22px]">
-                  summarize
-                </i>
-                Reports
-              </Link>
-            </li>
+            {item("/dashboard/uploads", FileUp, "Uploads")}
+            {item("/dashboard/analysis", BarChart3, "Analysis")}
+            {item("/dashboard/deductibles", PiggyBank, "Deductibles")}
+            {item("/dashboard/reports", FileText, "Reports")}
           </ul>
 
-          <span className="block relative font-medium uppercase text-gray-400 mt-[20px] mb-[8px] text-xs">
+          <span className="mb-2 mt-6 block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5d6a7d]">
             Account
           </span>
-
           <ul className="sidebar-sub-menu">
-            {/* Billing */}
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <LoadingLink
-                href="/dashboard/billing"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname?.startsWith("/dashboard/billing") ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <CreditCard
-                  size={22}
-                  className="transition-all ltr:mr-[10px] rtl:ml-[10px] shrink-0"
-                />
-                Billing
-              </LoadingLink>
-            </li>
-
-            <li className="sidemenu-item mb-[4px] last:mb-0">
-              <Link
-                href="/dashboard/settings"
-                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
-                  pathname === "/dashboard/settings" ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
-                }`}
-              >
-                <i className="material-symbols-outlined transition-all ltr:mr-[10px] rtl:ml-[10px] !text-[22px]">
-                  settings
-                </i>
-                Settings
-              </Link>
-            </li>
+            {item("/dashboard/billing", CreditCard, "Billing")}
+            {item("/dashboard/settings", Settings, "Settings", true)}
           </ul>
-        </div>
+
+          {/* Upgrade card */}
+          <div className="mt-8 rounded-xl border border-[#864ffe]/40 bg-gradient-to-br from-[#864ffe]/20 to-[#23eed6]/10 p-4">
+            <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-white">
+              <Sparkles size={16} className="text-[#c3b1ff]" />
+              Taxwise Pro
+            </div>
+            <p className="mb-3 text-xs leading-relaxed text-[#b5b5b9]">
+              Unlimited analysis, priority reports &amp; audit-ready exports.
+            </p>
+            <LoadingLink
+              href="/dashboard/billing"
+              className="inline-flex w-full items-center justify-center rounded-full bg-[#864ffe] py-2 text-xs font-semibold text-white transition-colors hover:bg-[#7c31f6]"
+            >
+              Upgrade Plan
+            </LoadingLink>
+          </div>
+        </nav>
       </div>
-    </div>
+    </aside>
   );
 };
 

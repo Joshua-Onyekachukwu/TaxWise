@@ -122,10 +122,10 @@ export const StatementUploader: React.FC = () => {
   const activeFile = isUploading ? files[currentFileIndex] : null;
 
   return (
-    <div className="p-6 bg-gray-800 rounded-lg">
+    <div className="p-6 bg-[#181d26] border border-[#2a333e] rounded-xl">
       <h2 className="text-xl font-semibold text-white mb-4">Upload Bank Statements</h2>
       <div
-        className="border-2 border-dashed border-gray-600 rounded-lg p-10 text-center cursor-pointer hover:border-purple-500 transition-colors"
+        className="border-2 border-dashed border-[#2a333e] rounded-xl p-10 text-center cursor-pointer hover:border-[#a585ff]/60 transition-colors transition-colors"
         onDragOver={(e) => e.preventDefault()}
         onDrop={handleFileDrop}
         onClick={() => document.getElementById('statement-file-input')?.click()}
@@ -164,7 +164,7 @@ export const StatementUploader: React.FC = () => {
       <button
         onClick={handleUpload}
         disabled={isUploading || files.length === 0}
-        className="mt-4 w-full bg-purple-600 text-white py-2 rounded-md hover:bg-purple-700 disabled:bg-gray-500 disabled:cursor-not-allowed transition-colors"
+        className="mt-4 w-full bg-[#864ffe] text-white py-2.5 rounded-lg hover:bg-[#7c31f6] transition-colors font-medium disabled:bg-gray-500 disabled:cursor-not-allowed transition-colors"
       >
         {isUploading
           ? (stage === 'done' ? 'Finishing…' : `${STAGE_LABELS[stage as Exclude<Stage, 'idle' | 'done'>]}…`)
@@ -172,7 +172,7 @@ export const StatementUploader: React.FC = () => {
       </button>
 
       {isUploading && (
-        <div className="mt-4 rounded-lg border border-gray-600 bg-gray-900/60 p-4">
+        <div className="mt-4 rounded-lg border border-[#2a333e] bg-[#0f1217]/60 p-4">
           <div className="flex items-center justify-between mb-3">
             <p className="text-sm font-medium text-white">
               {stage === 'done'
@@ -207,7 +207,7 @@ export const StatementUploader: React.FC = () => {
           </div>
 
           {/* Per-file status */}
-          <div className="mt-3 pt-3 border-t border-gray-700 space-y-1">
+          <div className="mt-3 pt-3 border-t border-[#2a333e] space-y-1">
             {files.map((file, i) => (
               <div key={`${file.name}-${i}`} className="flex items-center gap-2 text-xs">
                 {i < completedCount ? (

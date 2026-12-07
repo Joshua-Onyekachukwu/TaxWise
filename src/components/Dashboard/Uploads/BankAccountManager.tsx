@@ -65,7 +65,7 @@ export const BankAccountManager: React.FC<BankAccountManagerProps> = ({ selected
       <select
         value={selectedAccountId || ''}
         onChange={(e) => onAccountSelect(e.target.value)}
-        className="w-full border border-gray-300 rounded p-2 bg-white dark:bg-[#15203c]"
+        className="w-full border border-[#2a333e] rounded-lg p-2.5 bg-[#1f252f] text-white focus:outline-none focus:border-[#a585ff]"
         disabled={isLoading}
       >
         <option value="">{isLoading ? 'Loading...' : 'Select Bank Account'}</option>
@@ -77,7 +77,7 @@ export const BankAccountManager: React.FC<BankAccountManagerProps> = ({ selected
 
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white dark:bg-[#0c1427] p-6 rounded-md w-full max-w-md">
+          <div className="bg-[#181d26] p-6 rounded-md w-full max-w-md">
             <h3 className="text-lg font-bold mb-4">Add New Bank Account</h3>
             <div className="space-y-4">
               <input
@@ -85,18 +85,18 @@ export const BankAccountManager: React.FC<BankAccountManagerProps> = ({ selected
                 placeholder="Bank Name (e.g., GTBank)"
                 value={newBankName}
                 onChange={(e) => setNewBankName(e.target.value)}
-                className="w-full border border-gray-300 rounded p-2 bg-white dark:bg-[#15203c]"
+                className="w-full border border-[#2a333e] rounded-lg p-2.5 bg-[#1f252f] text-white focus:outline-none focus:border-[#a585ff]"
               />
               <input
                 type="text"
                 placeholder="Account Name (e.g., Personal Savings)"
                 value={newAccountName}
                 onChange={(e) => setNewAccountName(e.target.value)}
-                className="w-full border border-gray-300 rounded p-2 bg-white dark:bg-[#15203c]"
+                className="w-full border border-[#2a333e] rounded-lg p-2.5 bg-[#1f252f] text-white focus:outline-none focus:border-[#a585ff]"
               />
             </div>
             <div className="flex gap-4 justify-end mt-6">
-              <button onClick={() => setIsModalOpen(false)} className="bg-gray-100 text-gray-600 py-2 px-4 rounded-md font-medium hover:bg-gray-200">Cancel</button>
+              <button onClick={() => setIsModalOpen(false)} className="bg-[#1f252f] text-[#b5b5b9] border border-[#2a333e] py-2 px-4 rounded-lg font-medium hover:bg-[#252d3a]">Cancel</button>
               <button onClick={handleAddAccount} disabled={!newBankName || !newAccountName} className="bg-primary-500 text-white py-2 px-4 rounded-md font-medium hover:bg-primary-400 disabled:opacity-50">Save Account</button>
             </div>
           </div>

@@ -41,6 +41,7 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
   ];
 
   const options: ApexOptions = {
+    theme: { mode: "dark" },
     chart: {
       toolbar: {
         show: false,
@@ -55,7 +56,7 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
     },
     grid: {
       show: true,
-      borderColor: "#F6F7F9",
+      borderColor: "#2a333e",
       strokeDashArray: 4,
     },
     dataLabels: {
@@ -72,7 +73,7 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
       labels: {
         show: true,
         style: {
-          colors: "#64748B",
+          colors: "#8b95a7",
           fontSize: "12px",
         },
       },
@@ -85,7 +86,7 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
             return formatMoney(val, currency);
         },
         style: {
-          colors: "#64748B",
+          colors: "#8b95a7",
           fontSize: "12px",
         },
       },
@@ -110,13 +111,13 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
   };
 
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-md shadow-sm border border-gray-100 dark:border-[#172036] h-full">
+    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
       <div className="flex items-center justify-between mb-[20px]">
         <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
           Income vs Expenses
         </h5>
         {/* Filter can be wired later */}
-        {/* <select className="bg-gray-50 border border-gray-100 text-gray-900 text-xs rounded-md focus:ring-purple-500 focus:border-purple-500 block p-2 dark:bg-[#15203c] dark:border-[#15203c] dark:placeholder-gray-400 dark:text-white">
+        {/* <select className="bg-gray-50 border border-gray-100 text-gray-900 text-xs rounded-md focus:ring-purple-500 focus:border-purple-500 block p-2 dark:bg-[#1f252f] dark:border-[#1f252f] dark:placeholder-gray-400 dark:text-white">
           <option>Last 6 Months</option>
           <option>This Year</option>
         </select> */}

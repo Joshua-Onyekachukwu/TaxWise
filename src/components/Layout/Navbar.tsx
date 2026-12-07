@@ -6,22 +6,22 @@ import LoadingLink from "@/components/Layout/LoadingLink";
 
 const Navbar: React.FC = () => {
   return (
-    <div id="navbar" className="navbar-area credit-card-navbar bg-[#f3ede6] dark:bg-[#0a0e19] py-[20px] fixed top-0 left-0 right-0 z-[50] transition-all">
-      <div className="container sm:max-w-[540px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1308px] mx-auto px-[12px]">
-        <div className="flex items-center justify-between">
+    <header className="fixed top-0 left-0 right-0 z-[50] border-b border-[#2a333e]/60 bg-[#0f1217]/80 backdrop-blur-xl">
+      <div className="mx-auto max-w-[1290px] px-5">
+        <div className="flex h-[72px] items-center justify-between">
           
           {/* Logo */}
           <LoadingLink href="/" className="inline-block">
             <Image
-              src="/images/logo.svg"
-              alt="logo"
+              src="/images/white-logo.svg"
+              alt="Taxwise logo"
               width={120}
               height={28}
               className="hidden lg:block"
             />
             <Image
               src="/images/logo-icon.svg"
-              alt="logo"
+              alt="Taxwise logo"
               width={28}
               height={28}
               className="block lg:hidden"
@@ -29,30 +29,30 @@ const Navbar: React.FC = () => {
           </LoadingLink>
 
           {/* Navigation Links (Desktop) */}
-          <div className="hidden lg:flex items-center gap-[30px]">
-            <LoadingLink href="#features" className="text-black dark:text-white hover:text-purple-600 font-medium">
+          <nav className="hidden lg:flex items-center gap-8">
+            <LoadingLink href="#features" className="text-sm font-medium text-[#b5b5b9] transition-colors hover:text-white">
               Features
             </LoadingLink>
-            <LoadingLink href="#how-it-works" className="text-black dark:text-white hover:text-purple-600 font-medium">
-                How it Works
-              </LoadingLink>
-              <LoadingLink href="#pricing" className="text-black dark:text-white hover:text-purple-600 font-medium">
-                Pricing
-              </LoadingLink>
-          </div>
+            <LoadingLink href="#how-it-works" className="text-sm font-medium text-[#b5b5b9] transition-colors hover:text-white">
+              How it Works
+            </LoadingLink>
+            <LoadingLink href="#pricing" className="text-sm font-medium text-[#b5b5b9] transition-colors hover:text-white">
+              Pricing
+            </LoadingLink>
+          </nav>
 
           {/* Auth Buttons */}
-          <div className="flex items-center gap-[15px]">
+          <div className="flex items-center gap-4">
             <LoadingLink
               href="/auth/sign-in"
-              className="hidden md:inline-block font-medium text-black dark:text-white hover:text-purple-600"
+              className="hidden md:inline-block text-sm font-medium text-[#b5b5b9] transition-colors hover:text-white"
             >
               Sign In
             </LoadingLink>
             
             <LoadingLink
               href="/auth/sign-up"
-              className="inline-block font-medium text-sm md:text-base rounded-[30px] bg-black text-white dark:bg-white dark:text-black py-[10px] px-[20px] transition-all hover:bg-purple-600 hover:text-white dark:hover:bg-purple-600 dark:hover:text-white"
+              className="inline-flex items-center rounded-full bg-[#864ffe] px-5 py-2.5 text-sm font-medium text-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-all duration-300 hover:bg-[#7c31f6] hover:shadow-[0_0_24px_rgba(134,79,254,0.35)]"
             >
               Get Started
             </LoadingLink>
@@ -60,7 +60,7 @@ const Navbar: React.FC = () => {
 
         </div>
       </div>
-    </div>
+    </header>
   );
 };
 

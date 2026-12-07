@@ -53,8 +53,8 @@ const RecentTransactions: React.FC = () => {
   // Helper for status styling
   const getStatusClass = (tx: Transaction) => {
     if (tx.status === 'pending_review') return "text-orange-700 bg-orange-100";
-    if (tx.is_deductible) return "text-success-700 bg-success-100";
-    return "text-gray-700 bg-gray-100";
+    if (tx.is_deductible) return "text-[#c6f56f] bg-[#c6f56f]/15";
+    return "text-[#b5b5b9] bg-[#1f252f]";
   };
 
   const getStatusLabel = (tx: Transaction) => {
@@ -67,7 +67,7 @@ const RecentTransactions: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-md shadow-sm border border-gray-100 dark:border-[#172036] h-full">
+      <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
         <Skeleton className="h-8 w-1/3 mb-6" />
         <div className="space-y-4">
           {[...Array(5)].map((_, i) => (
@@ -88,7 +88,7 @@ const RecentTransactions: React.FC = () => {
 // ... (rest of the file)
 
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-md shadow-sm border border-gray-100 dark:border-[#172036] h-full">
+    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
       <div className="flex items-center justify-between mb-[20px]">
         <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
           Recent Transactions
@@ -103,7 +103,7 @@ const RecentTransactions: React.FC = () => {
 
       <div className="overflow-x-auto">
         <table className="w-full">
-          <thead className="bg-gray-50 dark:bg-[#15203c]">
+          <thead className="bg-[#1f252f]">
             <tr>
               <th className="text-left py-[10px] px-[15px] text-xs font-semibold text-gray-500 dark:text-gray-400 rounded-l-md">
                 Date
@@ -122,7 +122,7 @@ const RecentTransactions: React.FC = () => {
           <tbody className="text-sm">
             {transactions.length > 0 ? (
               transactions.map((txn, index) => (
-                <tr key={txn.id || index} className="border-b border-gray-50 dark:border-[#172036] last:border-0 hover:bg-gray-50 dark:hover:bg-[#15203c] transition-colors">
+                <tr key={txn.id || index} className="border-b border-gray-50 dark:border-[#2a333e] last:border-0 hover:bg-[#1f252f]/60 transition-colors">
                   <td className="py-[12px] px-[15px] text-gray-500 whitespace-nowrap">
                     {formatDate(txn.date)}
                   </td>

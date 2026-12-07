@@ -304,10 +304,10 @@ export default function ReportsPage() {
   if (loading) return <div className="p-8 text-white">Loading transactions…</div>;
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       <h1 className="text-2xl font-bold mb-6">Reports</h1>
 
-      <div className="p-6 bg-white dark:bg-[#15203c] rounded-lg shadow mb-6 print:hidden">
+      <div className="p-6 bg-[#1f252f] rounded-lg shadow mb-6 print:hidden">
         <div className="flex flex-wrap gap-2 mb-4">
           {[
             ["YTD", `${today.getFullYear()}-01-01`, todayStr],
@@ -317,7 +317,7 @@ export default function ReportsPage() {
           ].map(([label, s, e]) => (
             <button key={label as string}
               onClick={() => { setStartDate(s as string); setEndDate(e as string); }}
-              className="px-3 py-1 text-sm border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+              className="px-3 py-1 text-sm border border-gray-300 dark:border-[#2a333e] rounded-md hover:bg-[#1f252f]/60">
               {label}
             </button>
           ))}
@@ -326,12 +326,12 @@ export default function ReportsPage() {
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Start Date</label>
             <input type="date" value={startDate} onChange={e => setStartDate(e.target.value)}
-              className="mt-1 block w-full p-2 border rounded-md dark:bg-[#0a0e19] dark:border-gray-700 dark:text-white" />
+              className="mt-1 block w-full p-2 border rounded-md dark:bg-[#0f1217] dark:border-[#2a333e] dark:text-white" />
           </div>
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">End Date</label>
             <input type="date" value={endDate} onChange={e => setEndDate(e.target.value)}
-              className="mt-1 block w-full p-2 border rounded-md dark:bg-[#0a0e19] dark:border-gray-700 dark:text-white" />
+              className="mt-1 block w-full p-2 border rounded-md dark:bg-[#0f1217] dark:border-[#2a333e] dark:text-white" />
           </div>
           <div className="flex items-end gap-2">
             <button onClick={downloadCsv} disabled={filtered.length === 0}
@@ -344,7 +344,7 @@ export default function ReportsPage() {
               Accountant Pack
             </button>
             <button onClick={() => window.print()}
-              className="px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md hover:bg-gray-50 dark:hover:bg-[#1a2540]">
+              className="px-4 py-2 border border-gray-300 dark:border-[#2a333e] rounded-md hover:bg-[#1f252f]/60">
               Print
             </button>
             <button onClick={handleShare} disabled={sharing}
@@ -364,7 +364,7 @@ export default function ReportsPage() {
 
       {/* Filer identity — appears on the printed report */}
       {(profile?.full_name || profile?.business_name || profile?.tin) && (
-        <div className="mb-6 p-4 bg-white dark:bg-[#15203c] rounded-lg shadow print:block">
+        <div className="mb-6 p-4 bg-[#1f252f] rounded-lg shadow print:block">
           <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">Tax Report — {startDate} to {endDate}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {profile?.full_name && <span><span className="text-gray-500">Name:</span> <strong>{profile.full_name}</strong></span>}
@@ -383,7 +383,7 @@ export default function ReportsPage() {
           ["Net", summary.net],
           ["Deductibles", summary.deductible],
         ].map(([label, value]) => (
-          <div key={label as string} className="p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
+          <div key={label as string} className="p-4 bg-[#1f252f] rounded-lg shadow">
             <p className="text-sm text-gray-500 dark:text-gray-400">{label}</p>
             <p className="text-xl font-bold">{formatMoney(Number(value), currency)}</p>
           </div>
@@ -392,7 +392,7 @@ export default function ReportsPage() {
 
       {/* Year-over-year comparison vs the equivalent prior-year period */}
       {priorSummary.count > 0 && (
-        <div className="mb-6 p-4 bg-white dark:bg-[#15203c] rounded-lg shadow">
+        <div className="mb-6 p-4 bg-[#1f252f] rounded-lg shadow">
           <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
             vs same period last year ({priorRange.start} → {priorRange.end})
           </p>
@@ -414,7 +414,7 @@ export default function ReportsPage() {
       )}
 
       {taxEstimate && (
-        <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
+        <div className="mb-6 p-6 bg-[#1f252f] rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-1">Estimated Tax Position ({engine.config.name})</h2>
           <p className="text-xs text-gray-500 mb-1">
             {isEmployee
@@ -487,7 +487,7 @@ export default function ReportsPage() {
             <h3 className="text-sm font-semibold mb-2">{engine.config.remittanceCadence === "quarterly" ? "Quarterly" : "Monthly"} remittance estimate ({isEmployee ? "employee" : "self-employed"})</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {engine.remittanceSchedule(taxEstimate.annualTax, parseInt(endDate.slice(0, 4)) || undefined).map(q => (
-                <div key={q.label} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-2">
+                <div key={q.label} className="text-sm bg-[#1f252f] rounded p-2">
                   <p className="font-medium">{q.label} ({q.period})</p>
                   <p>{formatMoney(q.amount, currency)}</p>
                   <p className="text-xs text-gray-500">due {q.dueDate}</p>
@@ -501,7 +501,7 @@ export default function ReportsPage() {
               <h3 className="text-sm font-semibold mb-2">Ways to reduce your tax</h3>
               <ul className="space-y-2">
                 {opportunities.map((o, i) => (
-                  <li key={i} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-3">
+                  <li key={i} className="text-sm bg-[#1f252f] rounded p-3">
                     <span className="font-medium">{o.title}</span>
                     {o.potentialSaving > 0 && (
                       <span className="ml-2 text-green-600 font-medium">
@@ -516,7 +516,7 @@ export default function ReportsPage() {
           )}
 
           {/* Legal disclaimer — printed with the report */}
-          <div className="mt-5 pt-4 border-t border-gray-200 dark:border-gray-700">
+          <div className="mt-5 pt-4 border-t border-gray-200 dark:border-[#2a333e]">
             <TaxDisclaimerBox />
             {engine.config.taxAuthority !== "FIRS" && (
               <p className="mt-2 text-xs text-amber-900 dark:text-amber-200">{engine.disclaimer()}</p>
@@ -527,18 +527,18 @@ export default function ReportsPage() {
 
       {/* VAT estimate — businesses only */}
       {vatEstimate && (
-        <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
+        <div className="mb-6 p-6 bg-[#1f252f] rounded-lg shadow">
           <h2 className="text-lg font-semibold mb-1">VAT Estimate ({(engine.config.vatRate * 100).toFixed(engine.config.vatRate * 100 % 1 === 0 ? 0 : 1)}%)</h2>
           <p className="text-xs text-gray-500 mb-4">
             Standard VAT rate for {engine.config.name}. Estimate only — assumes all income is standard-rated and expenses bear VAT.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="bg-gray-50 dark:bg-[#1a2540] rounded-lg p-4">
+            <div className="bg-[#1f252f] rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Output VAT</p>
               <p className="text-xl font-bold">{formatMoney(vatEstimate.outputVat, currency)}</p>
               <p className="text-xs text-gray-500 mt-1">{(engine.config.vatRate * 100).toFixed(1)}% on {formatMoney(summary.income, currency)} income</p>
             </div>
-            <div className="bg-gray-50 dark:bg-[#1a2540] rounded-lg p-4">
+            <div className="bg-[#1f252f] rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Input VAT</p>
               <p className="text-xl font-bold">{formatMoney(vatEstimate.inputVat, currency)}</p>
               <p className="text-xs text-gray-500 mt-1">{(engine.config.vatRate * 100).toFixed(1)}% on {formatMoney(summary.deductible, currency)} deductible expenses</p>
@@ -555,9 +555,9 @@ export default function ReportsPage() {
         </div>
       )}
 
-      <div className="bg-white dark:bg-[#15203c] rounded-lg shadow overflow-hidden">
+      <div className="bg-[#1f252f] rounded-lg shadow overflow-hidden">
         <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 dark:bg-[#1a2540]">
+          <thead className="bg-[#1f252f]">
             <tr>
               <th className="p-3 text-left">Date</th>
               <th className="p-3 text-left">Description</th>
@@ -567,7 +567,7 @@ export default function ReportsPage() {
           </thead>
           <tbody>
             {filtered.slice(0, 200).map(t => (
-              <tr key={t.id} className="border-t border-gray-100 dark:border-gray-800">
+              <tr key={t.id} className="border-t border-[#2a333e]">
                 <td className="p-3 whitespace-nowrap">{t.date}</td>
                 <td className="p-3 max-w-xs truncate">{t.description}</td>
                 <td className="p-3">{t.categories?.name || "Uncategorized"}</td>

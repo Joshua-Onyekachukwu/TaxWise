@@ -19,12 +19,12 @@ const DashboardLayout = ({
     <div className={`main-content-wrapper transition-all ${active ? "active" : ""}`}>
       <Sidebar toggleActive={toggleActive} />
       
-      <div className="main-content d-flex flex-column">
+      <div className="main-content d-flex min-h-screen flex-col bg-[#0f1217]">
         <Header toggleActive={toggleActive} />
 
-        <div className="main-content-container p-[20px] md:p-[30px] lg:p-[40px]">
+        <div className="main-content-container p-[20px] md:p-[30px] lg:p-[36px]">
            {/* Spacer for fixed header */}
-           <div className="h-[70px]"></div>
+           <div className="h-[72px]"></div>
            {children}
         </div>
 

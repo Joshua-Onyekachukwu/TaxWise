@@ -7,7 +7,7 @@ import { useFormatMoney } from "@/lib/use-currency";
 const AnalysisPreview: React.FC = () => {
   const format = useFormatMoney();
   return (
-    <div className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-[10px] shadow-sm border border-gray-100 dark:border-[#172036] h-full">
+    <div className="bg-[#181d26] border border-[#2a333e] rounded-xl p-5 md:p-6 h-full">
       <div className="flex items-center justify-between mb-[20px]">
         <h3 className="text-lg font-bold text-black dark:text-white">
           Analysis Overview
@@ -43,7 +43,7 @@ const AnalysisPreview: React.FC = () => {
             />
              {/* Segment 2: Food (30%) */}
              <path
-              className="text-blue-500"
+              className="text-cyan-500"
               strokeDasharray="30, 100"
               strokeDashoffset="-46"
               d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
@@ -76,7 +76,7 @@ const AnalysisPreview: React.FC = () => {
             </div>
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-[8px]">
-                <span className="w-[10px] h-[10px] rounded-full bg-blue-500"></span>
+                <span className="w-[10px] h-[10px] rounded-full bg-cyan-500"></span>
                 <span className="text-gray-600 dark:text-gray-300">Food & Dining</span>
               </div>
               <span className="font-medium text-black dark:text-white">{format(94500)}</span>
