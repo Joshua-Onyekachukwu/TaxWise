@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import RulesTable from "@/components/Dashboard/Settings/RulesTable";
 import CreateRuleModal from "@/components/Dashboard/Settings/CreateRuleModal";
+import { supportedCountries } from "@/lib/tax/registry";
 
 const SettingsPage: React.FC = () => {
   const [rules, setRules] = useState<any[]>([]);
@@ -60,7 +61,7 @@ const SettingsPage: React.FC = () => {
     // Fetch profile (business/tax details)
     const { data: profileData } = await supabase
       .from("profiles")
-      .select("full_name, user_type, business_name, tin, tax_office, business_address, phone, currency_code")
+      .select("full_name, user_type, business_name, tin, tax_office, business_address, phone, currency_code, country_code")
       .eq("user_id", user.id)
       .maybeSingle();
     if (profileData) setProfile(profileData);
@@ -90,6 +91,7 @@ const SettingsPage: React.FC = () => {
         tax_office: profile.tax_office || null,
         business_address: profile.business_address || null,
         phone: profile.phone || null,
+        country_code: profile.country_code || "NG",
       })
       .eq("user_id", user.id);
 
@@ -304,6 +306,15 @@ const SettingsPage: React.FC = () => {
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Email</label>
                         <input type="email" disabled value={userEmail} className="w-full bg-gray-100 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded p-2 text-sm text-gray-500 cursor-not-allowed" />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Country</label>
+                        <select value={profile.country_code || "NG"} onChange={e => handleProfileChange("country_code", e.target.value)}
+                            className="w-full bg-white dark:bg-[#0a0e19] border border-gray-200 dark:border-gray-700 rounded p-2 text-sm">
+                            {supportedCountries().map(c => (
+                                <option key={c.code} value={c.code}>{c.name} ({c.currency})</option>
+                            ))}
+                        </select>
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Taxpayer Type</label>

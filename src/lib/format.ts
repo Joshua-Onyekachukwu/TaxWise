@@ -2,6 +2,8 @@
 // display as "USD 1,234.00" style since we don't ship FX rates.
 const SYMBOLS: Record<string, string> = {
   NGN: "₦",
+  GHS: "₵",
+  KES: "KSh ",
   USD: "$",
   GBP: "£",
   EUR: "€",

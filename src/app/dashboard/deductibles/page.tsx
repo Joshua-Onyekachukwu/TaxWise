@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo } from 'react';
 import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { createClient } from '@/lib/supabase/client';
+import { TaxDisclaimerLine } from '@/components/Common/TaxDisclaimer';
 
 interface Transaction {
   id: string;
@@ -121,6 +122,7 @@ const DeductiblesPage: React.FC = () => {
           <p className="text-gray-500 dark:text-gray-400 mt-1">
             {totals.count} expense{totals.count === 1 ? '' : 's'} shown · ₦{totals.deductible.toLocaleString()} marked deductible
           </p>
+          <TaxDisclaimerLine className="mt-1" />
         </div>
         <button
           onClick={() => setShowAll(!showAll)}

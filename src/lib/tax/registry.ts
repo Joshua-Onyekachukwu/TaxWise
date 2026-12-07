@@ -1,12 +1,14 @@
 import { nigeriaEngine } from "./countries/ng";
+import { ghanaEngine } from "./countries/gh";
+import { kenyaEngine } from "./countries/ke";
 import type { TaxEngine } from "./types";
 
 // Country registry. Add new engines here as countries are implemented —
 // everything else in the app resolves engines through getTaxEngine().
 const ENGINES: Record<string, TaxEngine> = {
   NG: nigeriaEngine,
-  // GH: ghanaEngine,  // Phase 1
-  // KE: kenyaEngine,  // Phase 1
+  GH: ghanaEngine,
+  KE: kenyaEngine,
 };
 
 const DEFAULT_COUNTRY = "NG";

@@ -25,7 +25,9 @@ export default function PrivacyPage() {
           <p>
             Your data is used solely to provide the service: parsing statements, categorizing
             transactions, flagging potential tax deductibles, and generating reports you request.
-            We do not sell your data or use it for advertising.
+            We do not sell your data or use it for advertising. TAXwise is a record-keeping and
+            estimation tool only — it is not a tax adviser, accountant, or law firm, and nothing
+            it produces constitutes tax, legal, or financial advice.
           </p>
         </section>
         <section>

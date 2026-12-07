@@ -2,8 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { estimateSelfEmployedTax, estimateEmployeeTax, estimateVat, taxOpportunities, quarterlyPayments } from "@/lib/tax/nigeria";
+import { taxOpportunities } from "@/lib/tax/nigeria";
+import { getTaxEngine } from "@/lib/tax/registry";
 import { formatMoney } from "@/lib/format";
+import { TaxDisclaimerBox } from "@/components/Common/TaxDisclaimer";
 
 interface Tx {
   id: string;
@@ -24,6 +26,7 @@ interface Profile {
   tax_office?: string | null;
   phone?: string | null;
   currency_code?: string | null;
+  country_code?: string | null;
 }
 
 const today = new Date();
@@ -104,7 +107,7 @@ export default function ReportsPage() {
       if (user) {
         const { data: prof } = await supabase
           .from("profiles")
-          .select("full_name, user_type, business_name, tin, tax_office, phone, currency_code")
+          .select("full_name, user_type, business_name, tin, tax_office, phone, currency_code, country_code")
           .eq("user_id", user.id)
           .maybeSingle();
         if (prof) setProfile(prof as Profile);
@@ -125,29 +128,32 @@ export default function ReportsPage() {
   // 'freelancer'/'business' → self-employed (receipts − deductible expenses).
   const isEmployee = profile?.user_type === "individual";
 
-  // Nigerian PIT estimate for the selected period
+  // Country-aware tax engine — resolved from profile.country_code (defaults to NG).
+  const engine = useMemo(() => getTaxEngine(profile?.country_code), [profile?.country_code]);
+
+  // Tax estimate for the selected period, via the resolved country engine
   const taxEstimate = useMemo(() => {
     if (summary.income <= 0) return null;
     return isEmployee
-      ? estimateEmployeeTax({ grossAnnual: summary.income })
-      : estimateSelfEmployedTax(summary.income, summary.deductible);
-  }, [summary, isEmployee]);
+      ? engine.estimateEmployee({ grossAnnual: summary.income })
+      : engine.estimateSelfEmployed(summary.income, summary.deductible);
+  }, [summary, isEmployee, engine]);
 
   // Secondary estimate so 'individual' users can also see the self-employed model
   // (and self-employed users can see the employee model) for comparison.
   const altEstimate = useMemo(() => {
     if (summary.income <= 0) return null;
     return isEmployee
-      ? estimateSelfEmployedTax(summary.income, summary.deductible)
-      : estimateEmployeeTax({ grossAnnual: summary.income });
-  }, [summary, isEmployee]);
+      ? engine.estimateSelfEmployed(summary.income, summary.deductible)
+      : engine.estimateEmployee({ grossAnnual: summary.income });
+  }, [summary, isEmployee, engine]);
 
   // Comparison: tax if NO expenses were deducted vs with deductibles applied
   // (only meaningful for the self-employed model — employee reliefs aren't expense-driven)
   const taxWithoutDeductions = useMemo(() => {
     if (summary.income <= 0 || isEmployee) return null;
-    return estimateSelfEmployedTax(summary.income, 0);
-  }, [summary, isEmployee]);
+    return engine.estimateSelfEmployed(summary.income, 0);
+  }, [summary, isEmployee, engine]);
 
   const taxSaved = useMemo(() => {
     if (!taxEstimate || !taxWithoutDeductions) return 0;
@@ -167,16 +173,16 @@ export default function ReportsPage() {
   const priorTaxEstimate = useMemo(() => {
     if (priorSummary.income <= 0) return null;
     return isEmployee
-      ? estimateEmployeeTax({ grossAnnual: priorSummary.income })
-      : estimateSelfEmployedTax(priorSummary.income, priorSummary.deductible);
-  }, [priorSummary, isEmployee]);
+      ? engine.estimateEmployee({ grossAnnual: priorSummary.income })
+      : engine.estimateSelfEmployed(priorSummary.income, priorSummary.deductible);
+  }, [priorSummary, isEmployee, engine]);
 
-  // VAT estimate for registered businesses: 7.5% output on income,
-  // 7.5% input on deductible expenses (recoverable only if VAT-registered).
+  // VAT estimate for registered businesses: engine's VAT rate on income,
+  // same rate on deductible expenses (recoverable only if VAT-registered).
   const vatEstimate = useMemo(() => {
     if (profile?.user_type !== "business" || summary.income <= 0) return null;
-    return estimateVat(summary.income, summary.deductible);
-  }, [profile?.user_type, summary]);
+    return engine.estimateVat(summary.income, summary.deductible);
+  }, [profile?.user_type, summary, engine]);
 
   const opportunities = useMemo(() => {
     if (!taxEstimate) return [];
@@ -201,6 +207,7 @@ export default function ReportsPage() {
     const header = "Date,Description,Type,Category,Amount (NGN),Deductible";
     const disclaimer = [
       "# TAXwise Report — estimate only, not a statutory tax filing. Not tax advice.",
+      "# TAXwise is not a tax authority or licensed tax practitioner/accountant.",
       "# Have a qualified tax professional review before use.",
     ];
     const rows = filtered.map(t => [
@@ -243,8 +250,11 @@ export default function ReportsPage() {
       ...(profile?.phone ? [`Phone,${profile.phone}`] : []),
       "",
       "DISCLAIMER: This pack is an estimate generated by TAXwise software.",
+      "TAXwise is a record-organization tool — it is NOT a tax authority and is",
+      "NOT a licensed tax practitioner, accountant, or tax consultant.",
       "It is NOT a statutory tax return or filing with FIRS or any State IRS.",
-      "TAXwise is not a licensed tax practitioner. Please verify with a qualified tax professional.",
+      "Nothing here constitutes tax, legal, or financial advice.",
+      "Please have a qualified tax professional verify all figures before use.",
       "",
       `Transactions,${filtered.length}`,
       `Total Income,${summary.income.toFixed(2)}`,
@@ -405,12 +415,12 @@ export default function ReportsPage() {
 
       {taxEstimate && (
         <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
-          <h2 className="text-lg font-semibold mb-1">Estimated Tax Position (Nigeria PIT)</h2>
+          <h2 className="text-lg font-semibold mb-1">Estimated Tax Position ({engine.config.name})</h2>
           <p className="text-xs text-gray-500 mb-1">
             {isEmployee
-              ? "Employee model — PAYE-style consolidated relief (CRA + pension + NHF + NHIS)."
+              ? "Employee model — PAYE-style reliefs for residents."
               : "Self-employed / freelancer model — gross receipts minus deductible expenses."}
-            {" "}Based on Finance Act 2023 bands. Estimate only — not tax advice.
+            {" "}Estimate only — not tax advice.
           </p>
           {isEmployee && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">
@@ -474,11 +484,11 @@ export default function ReportsPage() {
             </p>
           ) : (
           <div className="mb-4">
-            <h3 className="text-sm font-semibold mb-2">Quarterly remittance estimate (self-employed)</h3>
+            <h3 className="text-sm font-semibold mb-2">{engine.config.remittanceCadence === "quarterly" ? "Quarterly" : "Monthly"} remittance estimate ({isEmployee ? "employee" : "self-employed"})</h3>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-              {quarterlyPayments(taxEstimate.annualTax, parseInt(endDate.slice(0, 4)) || undefined).map(q => (
-                <div key={q.quarter} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-2">
-                  <p className="font-medium">{q.quarter} ({q.period})</p>
+              {engine.remittanceSchedule(taxEstimate.annualTax, parseInt(endDate.slice(0, 4)) || undefined).map(q => (
+                <div key={q.label} className="text-sm bg-gray-50 dark:bg-[#1a2540] rounded p-2">
+                  <p className="font-medium">{q.label} ({q.period})</p>
                   <p>{formatMoney(q.amount, currency)}</p>
                   <p className="text-xs text-gray-500">due {q.dueDate}</p>
                 </div>
@@ -505,24 +515,12 @@ export default function ReportsPage() {
             </div>
           )}
 
-          {/* Legal disclaimer */}
+          {/* Legal disclaimer — printed with the report */}
           <div className="mt-5 pt-4 border-t border-gray-200 dark:border-gray-700">
-            <div className="bg-amber-50 dark:bg-amber-900/10 border border-amber-300 dark:border-amber-700 rounded-lg p-4">
-              <p className="text-sm font-semibold text-amber-800 dark:text-amber-300 mb-1">
-                Important Disclaimer
-              </p>
-              <p className="text-xs text-amber-900 dark:text-amber-200 leading-relaxed">
-                This report is an <strong>estimate generated by TAXwise software</strong> and is
-                <strong> not a statutory tax return, tax assessment, or filing</strong> with the
-                Federal Inland Revenue Service (FIRS) or any State Internal Revenue Service.
-                TAXwise is not a licensed tax practitioner, accountant, or tax consultancy, and
-                nothing on this page constitutes tax, legal, or financial advice. Nigerian tax law
-                is complex and fact-specific — deductions, exemptions, and rates depend on your
-                individual circumstances. <strong>You should have this report reviewed by a
-                qualified tax professional or your tax authority before relying on it</strong> or
-                making any payment, filing, or financial decision.
-              </p>
-            </div>
+            <TaxDisclaimerBox />
+            {engine.config.taxAuthority !== "FIRS" && (
+              <p className="mt-2 text-xs text-amber-900 dark:text-amber-200">{engine.disclaimer()}</p>
+            )}
           </div>
         </div>
       )}
@@ -530,20 +528,20 @@ export default function ReportsPage() {
       {/* VAT estimate — businesses only */}
       {vatEstimate && (
         <div className="mb-6 p-6 bg-white dark:bg-[#15203c] rounded-lg shadow">
-          <h2 className="text-lg font-semibold mb-1">VAT Estimate (7.5%)</h2>
+          <h2 className="text-lg font-semibold mb-1">VAT Estimate ({(engine.config.vatRate * 100).toFixed(engine.config.vatRate * 100 % 1 === 0 ? 0 : 1)}%)</h2>
           <p className="text-xs text-gray-500 mb-4">
-            Standard VAT rate under the Finance Act. Estimate only — assumes all income is standard-rated and expenses bear VAT.
+            Standard VAT rate for {engine.config.name}. Estimate only — assumes all income is standard-rated and expenses bear VAT.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="bg-gray-50 dark:bg-[#1a2540] rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Output VAT</p>
               <p className="text-xl font-bold">{formatMoney(vatEstimate.outputVat, currency)}</p>
-              <p className="text-xs text-gray-500 mt-1">7.5% on {formatMoney(summary.income, currency)} income</p>
+              <p className="text-xs text-gray-500 mt-1">{(engine.config.vatRate * 100).toFixed(1)}% on {formatMoney(summary.income, currency)} income</p>
             </div>
             <div className="bg-gray-50 dark:bg-[#1a2540] rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Input VAT</p>
               <p className="text-xl font-bold">{formatMoney(vatEstimate.inputVat, currency)}</p>
-              <p className="text-xs text-gray-500 mt-1">7.5% on {formatMoney(summary.deductible, currency)} deductible expenses</p>
+              <p className="text-xs text-gray-500 mt-1">{(engine.config.vatRate * 100).toFixed(1)}% on {formatMoney(summary.deductible, currency)} deductible expenses</p>
             </div>
             <div className="bg-primary-50 dark:bg-primary-900/10 border border-primary-200 dark:border-primary-800 rounded-lg p-4">
               <p className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide">Net VAT payable</p>
@@ -552,7 +550,7 @@ export default function ReportsPage() {
             </div>
           </div>
           <p className="text-xs text-gray-500 dark:text-gray-400 mt-3">
-            Input VAT is only recoverable if your business is <strong>VAT-registered</strong> (₦25m+ annual turnover or voluntary registration) and your suppliers charged VAT. Exempt supplies (e.g. some financial/educational services) don&apos;t attract output VAT.
+            Input VAT is only recoverable if your business is <strong>VAT-registered</strong> with {engine.config.taxAuthority} and your suppliers charged VAT. Exempt supplies (e.g. some financial/educational services) don&apos;t attract output VAT.
           </p>
         </div>
       )}

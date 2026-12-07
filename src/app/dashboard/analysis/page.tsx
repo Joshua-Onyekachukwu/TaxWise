@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ApexOptions } from "apexcharts";
+import { TaxDisclaimerLine } from "@/components/Common/TaxDisclaimer";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -224,6 +225,8 @@ const AnalysisContent: React.FC = () => {
             </div>
         </div>
       </div>
+
+      <TaxDisclaimerLine className="mt-[30px]" />
     </div>
   );
 };

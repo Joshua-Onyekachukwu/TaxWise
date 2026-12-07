@@ -2,6 +2,7 @@
 
 import React from "react";
 import { quarterlyPayments } from "@/lib/tax/nigeria";
+import { TaxDisclaimerLine } from "@/components/Common/TaxDisclaimer";
 
 // Shows the next upcoming quarterly PIT deadline for self-employed taxpayers.
 const TaxDeadlineBanner: React.FC = () => {
@@ -20,6 +21,7 @@ const TaxDeadlineBanner: React.FC = () => {
           Due {new Date(next.dueDate).toLocaleDateString('en-NG', { day: 'numeric', month: 'long', year: 'numeric' })}
           {daysLeft <= 30 && daysLeft > 0 && ` — ${daysLeft} day${daysLeft === 1 ? '' : 's'} left`}
         </p>
+        <TaxDisclaimerLine className="mt-1 text-primary-500 dark:text-primary-500/70" />
       </div>
       <a href="/dashboard/reports" className="text-sm font-medium text-primary-600 dark:text-primary-400 hover:underline whitespace-nowrap">
         View estimate →

@@ -16,8 +16,12 @@ export default function TermsPage() {
           <h2 className="text-lg font-semibold mb-2">1. The service</h2>
           <p>
             TAXwise helps Nigerian freelancers and small businesses organize bank statement
-            data, estimate tax-deductible expenses, and generate tax reports. It is a
-            record-keeping and estimation tool — it is not a tax adviser, accountant, or law firm.
+            data, estimate tax-deductible expenses, and generate tax reports. TAXwise provides
+            software tools for record-keeping and estimation only and is not a tax adviser,
+            tax authority, licensed tax practitioner, accountant, or law firm. All estimates
+            are for planning purposes only; nothing on the platform constitutes tax, legal,
+            or financial advice, and you must have a qualified tax professional review your
+            records and filings before relying on them.
           </p>
         </section>
         <section>
