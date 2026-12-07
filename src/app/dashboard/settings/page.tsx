@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/client";
 import RulesTable from "@/components/Dashboard/Settings/RulesTable";
 import CreateRuleModal from "@/components/Dashboard/Settings/CreateRuleModal";
 import { supportedCountries } from "@/lib/tax/registry";
+import { formatMoney } from "@/lib/format";
+import { useCurrency } from "@/lib/use-currency";
 
 const SettingsPage: React.FC = () => {
   const [rules, setRules] = useState<any[]>([]);
@@ -22,6 +24,7 @@ const SettingsPage: React.FC = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
 
   const supabase = createClient();
+  const { refresh: refreshCurrency } = useCurrency();
 
   const fetchData = async () => {
     setLoading(true);
@@ -71,7 +74,15 @@ const SettingsPage: React.FC = () => {
 
   const handleProfileChange = (field: string, value: string) => {
     setProfileSaved(false);
-    setProfile((p: any) => ({ ...(p || {}), [field]: value }));
+    setProfile((p: any) => {
+      const next = { ...(p || {}), [field]: value };
+      // Keep currency in sync with the selected country.
+      if (field === "country_code") {
+        const country = supportedCountries().find(c => c.code === value);
+        if (country) next.currency_code = country.currency;
+      }
+      return next;
+    });
   };
 
   const handleSaveProfile = async () => {
@@ -92,12 +103,14 @@ const SettingsPage: React.FC = () => {
         business_address: profile.business_address || null,
         phone: profile.phone || null,
         country_code: profile.country_code || "NG",
+        currency_code: profile.currency_code || null,
       })
       .eq("user_id", user.id);
 
     setProfileSaving(false);
     if (!error) {
       setProfileSaved(true);
+      refreshCurrency(); // pick up the new currency_code immediately
       setTimeout(() => setProfileSaved(false), 3000);
     } else {
       alert("Could not save profile: " + error.message);
@@ -315,6 +328,14 @@ const SettingsPage: React.FC = () => {
                                 <option key={c.code} value={c.code}>{c.name} ({c.currency})</option>
                             ))}
                         </select>
+                        {(() => {
+                            const cur = supportedCountries().find(c => c.code === (profile.country_code || "NG"))?.currency;
+                            return cur ? (
+                                <p className="text-xs text-gray-500 mt-[5px]">
+                                    Currency will be set to {cur} — e.g. {formatMoney(1500, cur)}
+                                </p>
+                            ) : null;
+                        })()}
                     </div>
                     <div>
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-[5px]">Taxpayer Type</label>

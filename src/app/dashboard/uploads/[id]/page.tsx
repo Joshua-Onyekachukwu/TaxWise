@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "react-hot-toast";
 import { createClient } from "@/lib/supabase/client";
+import { useFormatMoney } from "@/lib/use-currency";
 
 interface Transaction {
   id: string;
@@ -22,6 +23,7 @@ const UploadDetailsPage: React.FC = () => {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const supabase = createClient();
+  const format = useFormatMoney();
 
   const handleRunAnalysis = async () => {
     setIsAnalyzing(true);
@@ -170,7 +172,7 @@ const UploadDetailsPage: React.FC = () => {
                    </span>
                 </td>
                 <td className="p-[15px] font-semibold text-black dark:text-white">
-                  {tx.type === 'expense' ? '-' : '+'}₦{Number(tx.amount).toLocaleString()}
+                  {tx.type === 'expense' ? '-' : '+'}{format(Number(tx.amount))}
                 </td>
                 <td className="p-[15px]">
                   <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">

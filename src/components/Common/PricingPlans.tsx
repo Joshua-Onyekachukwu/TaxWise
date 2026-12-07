@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
+import { PLANS } from "@/lib/plans";
+import { formatMoney } from "@/lib/format";
 
-// TypeScript interface for pricing plan
-interface PricingPlan {
-  id: number;
+// TypeScript interface for pricing plan card
+interface PricingPlanCard {
+  id: string;
   tag: string;
   price: string;
   period: string;
@@ -23,10 +24,11 @@ interface PricingData {
     title: string;
     description: string;
   };
-  plans: PricingPlan[];
+  plans: PricingPlanCard[];
 }
 
-// Dynamic data configuration
+// Plan names/prices/features come from src/lib/plans.ts so the landing page
+// and the dashboard billing page always stay in sync.
 const pricingData: PricingData = {
   sectionTitle: {
     tag: "Simple Pricing",
@@ -34,56 +36,27 @@ const pricingData: PricingData = {
     description:
       "Whether you file once a year or track expenses monthly, we have a plan for you.",
   },
-  plans: [
-    {
-      id: 1,
-      tag: "Free",
-      price: "₦0",
-      period: "/forever",
-      description: "Perfect for testing the waters.",
-      features: [
-        "1 CSV Upload per month",
-        "Basic Income/Expense Summary",
-        "In-app Analysis Dashboard",
-        "No Downloads",
-      ],
-      buttonText: "Start for Free",
-      buttonHref: "/auth/sign-up",
-    },
-    {
-      id: 2,
-      tag: "Pay-Per-Report",
-      price: "₦5,000",
-      period: "/report",
-      description: "Ideal for yearly filers.",
-      features: [
-        "Everything in Free",
-        "Unlimited Transactions for one upload",
-        "AI Categorization & Deductibles",
-        "Download PDF Tax Report",
-        "Download Accountant CSV",
-      ],
-      buttonText: "Buy One Report",
-      buttonHref: "/auth/sign-up",
-      popular: true,
-    },
-    {
-      id: 3,
-      tag: "Pro Monthly",
-      price: "₦3,500",
-      period: "/month",
-      description: "For continuous tracking.",
-      features: [
-        "Unlimited Uploads & Reports",
-        "Priority AI Processing",
-        "Monthly Tax Estimates",
-        "Email Reminders",
-        "Year-round Support",
-      ],
-      buttonText: "Go Pro",
-      buttonHref: "/auth/sign-up",
-    },
-  ],
+  plans: PLANS.map((plan) => ({
+    id: plan.id,
+    tag: plan.tag,
+    price: formatMoney(plan.priceNgn, "NGN"),
+    period:
+      plan.interval === "forever"
+        ? "/forever"
+        : plan.yearlyPriceNgn
+          ? `/month · or ${formatMoney(plan.yearlyPriceNgn, "NGN")}/yr`
+          : "/month",
+    description: plan.description,
+    features: plan.features,
+    buttonText:
+      plan.id === "free"
+        ? "Start for Free"
+        : plan.id === "pro"
+          ? "Go Pro"
+          : "Go Business",
+    buttonHref: "/auth/sign-up",
+    popular: plan.popular,
+  })),
 };
 
 const PricingPlans: React.FC = () => {

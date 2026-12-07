@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/client';
 import Link from 'next/link';
 import ReceiptManager from '@/components/Dashboard/ReceiptManager';
 import { Paperclip, Search, ChevronLeft, ChevronRight, Pencil, Trash2, X } from 'lucide-react';
-import { formatMoney } from '@/lib/format';
+import { useCurrency, useFormatMoney } from '@/lib/use-currency';
 
 interface Transaction {
   id: string;
@@ -34,6 +34,8 @@ const PAGE_SIZE = 50;
 
 const TransactionsPage = () => {
   const supabase = createClient();
+  const { currency } = useCurrency();
+  const format = useFormatMoney();
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [receiptCounts, setReceiptCounts] = useState<Record<string, number>>({});
@@ -202,7 +204,7 @@ const TransactionsPage = () => {
   };
 
   const handleDelete = async (tx: Transaction) => {
-    if (!confirm(`Delete this transaction?\n\n${tx.description} — ${formatMoney(tx.amount)}`)) return;
+    if (!confirm(`Delete this transaction?\n\n${tx.description} — ${format(tx.amount)}`)) return;
     const { error: delError } = await supabase.from('transactions').delete().eq('id', tx.id);
     if (delError) {
       alert('Could not delete: ' + delError.message);
@@ -297,7 +299,7 @@ const TransactionsPage = () => {
                       )}
                     </td>
                     <td className={`px-6 py-4 text-sm font-medium text-right whitespace-nowrap ${tx.type === 'income' ? 'text-green-600' : 'text-red-600'}`}>
-                      {tx.type === 'income' ? '+' : '-'}{formatMoney(Number(tx.amount))}
+                      {tx.type === 'income' ? '+' : '-'}{format(Number(tx.amount))}
                     </td>
                     <td className="px-6 py-4 text-sm text-center whitespace-nowrap">
                       <button
@@ -365,7 +367,7 @@ const TransactionsPage = () => {
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-sm font-medium mb-1">Amount (₦)</label>
+                  <label className="block text-sm font-medium mb-1">Amount ({currency})</label>
                   <input type="number" step="0.01" min="0" value={editForm.amount} onChange={e => setEditForm(f => ({ ...f, amount: e.target.value }))}
                     className="w-full px-3 py-2 text-sm border border-gray-300 dark:border-gray-700 rounded-md bg-white dark:bg-[#0a0e19] dark:text-white" />
                 </div>

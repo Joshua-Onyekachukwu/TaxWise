@@ -204,7 +204,7 @@ export default function ReportsPage() {
   }, [taxEstimate, filtered, summary.deductible]);
 
   const downloadCsv = () => {
-    const header = "Date,Description,Type,Category,Amount (NGN),Deductible";
+    const header = `Date,Description,Type,Category,Amount (${currency}),Deductible`;
     const disclaimer = [
       "# TAXwise Report — estimate only, not a statutory tax filing. Not tax advice.",
       "# TAXwise is not a tax authority or licensed tax practitioner/accountant.",
@@ -228,7 +228,7 @@ export default function ReportsPage() {
   };
 
   const downloadAccountantPack = () => {
-    const header = "Date,Description,Type,Category,Deductible,Amount (NGN)";
+    const header = `Date,Description,Type,Category,Deductible,Amount (${currency})`;
     const rows = filtered.map(t => [
       t.date,
       `"${(t.description || "").replace(/"/g, '""')}"`,
@@ -424,7 +424,7 @@ export default function ReportsPage() {
           </p>
           {isEmployee && (
             <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">
-              Pension, NHF and NHIS contributions aren&apos;t collected yet, so they&apos;re treated as ₦0 — taxable income (and tax) may be overstated. Add those details for a more accurate estimate.
+              Pension, NHF and NHIS contributions aren&apos;t collected yet, so they&apos;re treated as {formatMoney(0, currency)} — taxable income (and tax) may be overstated. Add those details for a more accurate estimate.
             </p>
           )}
 

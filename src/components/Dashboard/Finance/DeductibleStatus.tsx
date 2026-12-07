@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
+import { useFormatMoney } from "@/lib/use-currency";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -13,6 +14,7 @@ interface DeductibleStatusProps {
 
 const DeductibleStatus: React.FC<DeductibleStatusProps> = ({ series, savedAmount }) => {
   const [isChartLoaded, setChartLoaded] = useState(false);
+  const format = useFormatMoney();
 
   useEffect(() => {
     setChartLoaded(true);
@@ -109,7 +111,7 @@ const DeductibleStatus: React.FC<DeductibleStatusProps> = ({ series, savedAmount
                   Est. Tax Savings
                 </p>
                 <p className="text-xl font-bold text-green-700 dark:text-green-400">
-                  ₦{savedAmount.toLocaleString()}
+                  {format(savedAmount)}
                 </p>
               </div>
             )}

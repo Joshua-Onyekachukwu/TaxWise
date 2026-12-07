@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { Skeleton } from '@/components/Layout/Skeleton';
 import Link from "next/link";
+import { useFormatMoney } from "@/lib/use-currency";
 
 interface Transaction {
   id: string;
@@ -41,9 +42,7 @@ const RecentTransactions: React.FC = () => {
   }, []);
 
   // Helper to format currency
-  const formatCurrency = (amount: number | string) => {
-    return "₦" + Number(amount).toLocaleString();
-  };
+  const formatCurrency = useFormatMoney();
 
   // Helper for safe date formatting
   const formatDate = (dateString: string) => {
@@ -134,7 +133,7 @@ const RecentTransactions: React.FC = () => {
                     </span>
                   </td>
                   <td className={`py-[12px] px-[15px] font-bold whitespace-nowrap ${txn.type === 'income' ? 'text-green-600' : 'text-black dark:text-white'}`}>
-                    {txn.type === 'income' ? '+' : ''}{formatCurrency(txn.amount)}
+                    {txn.type === 'income' ? '+' : ''}{formatCurrency(Number(txn.amount))}
                   </td>
                   <td className="py-[12px] px-[15px] whitespace-nowrap">
                     <span className={`inline-block px-[8px] py-[2px] text-[10px] font-semibold rounded-full ${getStatusClass(txn)}`}>

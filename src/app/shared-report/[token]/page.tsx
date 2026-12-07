@@ -69,7 +69,7 @@ export default async function SharedReportPage({
 
   // Taxpayer-type-aware estimate: 'individual' → employee (PAYE-style) model,
   // 'freelancer'/'business' → self-employed model. Employee contributions
-  // (pension/NHF/NHIS) aren't collected, so they're treated as ₦0.
+  // (pension/NHF/NHIS) aren't collected, so they're treated as zero.
   const isEmployee = profile?.user_type === "individual";
   const engine = getTaxEngine(profile?.country_code);
   const taxEstimate = income > 0
@@ -138,7 +138,7 @@ export default async function SharedReportPage({
             </p>
             {isEmployee && (
               <p className="text-xs text-amber-600 dark:text-amber-400 mb-3">
-                Pension, NHF and NHIS contributions aren&apos;t collected, so they&apos;re treated as ₦0 — taxable income may be overstated.
+                Pension, NHF and NHIS contributions aren&apos;t collected, so they&apos;re treated as {formatMoney(0, currency)} — taxable income may be overstated.
               </p>
             )}
             {taxWithoutDeductions && (

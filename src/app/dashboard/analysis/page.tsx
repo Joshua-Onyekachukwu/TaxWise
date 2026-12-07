@@ -6,6 +6,8 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import { ApexOptions } from "apexcharts";
 import { TaxDisclaimerLine } from "@/components/Common/TaxDisclaimer";
+import { formatMoney } from "@/lib/format";
+import { useCurrency } from "@/lib/use-currency";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -17,6 +19,7 @@ const AnalysisContent: React.FC = () => {
   const [monthlyData, setMonthlyData] = useState<{ income: number[], expense: number[], net: number[], categories: string[] }>({ income: [], expense: [], net: [], categories: [] });
   
   const supabase = createClient();
+  const { currency } = useCurrency();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,8 +101,8 @@ const AnalysisContent: React.FC = () => {
     dataLabels: { enabled: false },
     stroke: { width: [0, 0, 3], curve: 'smooth' },
     xaxis: { categories: monthlyData.categories },
-    yaxis: { labels: { formatter: (val) => "₦" + (val / 1000).toFixed(0) + "k" } },
-    tooltip: { y: { formatter: (val) => "₦" + val.toLocaleString() } },
+    yaxis: { labels: { formatter: (val) => formatMoney(val / 1000, currency) + "k" } },
+    tooltip: { y: { formatter: (val) => formatMoney(val, currency) } },
     plotOptions: { bar: { borderRadius: 4, columnWidth: '45%' } },
     legend: { position: 'top' }
   };
@@ -188,7 +191,7 @@ const AnalysisContent: React.FC = () => {
                             topExpenses.map(tx => (
                             <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0">
                                 <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
-                                <td className="p-3 text-right font-medium">₦{Number(tx.amount).toLocaleString()}</td>
+                                <td className="p-3 text-right font-medium">{formatMoney(Number(tx.amount), currency)}</td>
                             </tr>
                         )))}
                     </tbody>
@@ -217,7 +220,7 @@ const AnalysisContent: React.FC = () => {
                             topIncome.map(tx => (
                             <tr key={tx.id} className="border-b border-gray-100 dark:border-[#172036] last:border-0">
                                 <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
-                                <td className="p-3 text-right font-medium text-green-600">₦{Number(tx.amount).toLocaleString()}</td>
+                                <td className="p-3 text-right font-medium text-green-600">{formatMoney(Number(tx.amount), currency)}</td>
                             </tr>
                         )))}
                     </tbody>

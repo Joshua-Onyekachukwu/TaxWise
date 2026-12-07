@@ -1,7 +1,11 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { useFormatMoney } from "@/lib/use-currency";
 
 const AnalysisPreview: React.FC = () => {
+  const format = useFormatMoney();
   return (
     <div className="bg-white dark:bg-[#0c1427] p-[20px] md:p-[25px] rounded-[10px] shadow-sm border border-gray-100 dark:border-[#172036] h-full">
       <div className="flex items-center justify-between mb-[20px]">
@@ -68,21 +72,21 @@ const AnalysisPreview: React.FC = () => {
                 <span className="w-[10px] h-[10px] rounded-full bg-purple-600"></span>
                 <span className="text-gray-600 dark:text-gray-300">Transportation</span>
               </div>
-              <span className="font-medium text-black dark:text-white">₦145,000</span>
+              <span className="font-medium text-black dark:text-white">{format(145000)}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-[8px]">
                 <span className="w-[10px] h-[10px] rounded-full bg-blue-500"></span>
                 <span className="text-gray-600 dark:text-gray-300">Food & Dining</span>
               </div>
-              <span className="font-medium text-black dark:text-white">₦94,500</span>
+              <span className="font-medium text-black dark:text-white">{format(94500)}</span>
             </div>
              <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-[8px]">
                 <span className="w-[10px] h-[10px] rounded-full bg-gray-200 dark:bg-gray-700"></span>
                 <span className="text-gray-600 dark:text-gray-300">Others</span>
               </div>
-              <span className="font-medium text-black dark:text-white">₦75,200</span>
+              <span className="font-medium text-black dark:text-white">{format(75200)}</span>
             </div>
           </div>
         </div>

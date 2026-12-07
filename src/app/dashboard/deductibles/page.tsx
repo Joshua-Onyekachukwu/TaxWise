@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { toast } from 'react-hot-toast';
 import { createClient } from '@/lib/supabase/client';
 import { TaxDisclaimerLine } from '@/components/Common/TaxDisclaimer';
+import { useFormatMoney } from '@/lib/use-currency';
 
 interface Transaction {
   id: string;
@@ -30,6 +31,7 @@ const DeductiblesPage: React.FC = () => {
   const [showAll, setShowAll] = useState(false);
 
   const supabase = createClient();
+  const format = useFormatMoney();
 
   const fetchData = async () => {
     setLoading(true);
@@ -120,7 +122,7 @@ const DeductiblesPage: React.FC = () => {
         <div>
           <h1 className="text-3xl font-bold">Manage Deductibles</h1>
           <p className="text-gray-500 dark:text-gray-400 mt-1">
-            {totals.count} expense{totals.count === 1 ? '' : 's'} shown · ₦{totals.deductible.toLocaleString()} marked deductible
+            {totals.count} expense{totals.count === 1 ? '' : 's'} shown · {format(totals.deductible)} marked deductible
           </p>
           <TaxDisclaimerLine className="mt-1" />
         </div>
@@ -171,7 +173,7 @@ const DeductiblesPage: React.FC = () => {
                   <td className="p-4 whitespace-nowrap">{new Date(tx.date).toLocaleDateString()}</td>
                   <td className="p-4 max-w-md truncate">{tx.description}</td>
                   <td className={`p-4 whitespace-nowrap ${tx.type === 'income' ? 'text-green-500' : 'text-red-500'}`}>
-                    ₦{Number(tx.amount).toLocaleString()}
+                    {format(Number(tx.amount))}
                   </td>
                   <td className="p-4">
                     <select

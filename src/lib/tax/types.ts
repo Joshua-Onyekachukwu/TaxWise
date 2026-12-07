@@ -35,7 +35,7 @@ export interface CountryConfig {
   code: string;            // ISO-ish: "NG", "GH", "KE"
   name: string;            // "Nigeria"
   currency: string;        // "NGN"
-  currencySymbol: string;  // "₦"
+  currencySymbol: string;  // display symbol for the currency
   taxAuthority: string;    // "FIRS" / "GRA" / "KRA"
   vatRate: number;         // 0.075 NG, 0.15 GH, 0.16 KE
   remittanceCadence: "quarterly" | "monthly";

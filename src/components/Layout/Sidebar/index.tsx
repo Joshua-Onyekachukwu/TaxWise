@@ -5,6 +5,7 @@ import LoadingLink from "@/components/Layout/LoadingLink";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { CreditCard } from "lucide-react";
 
 interface SidebarProps {
   toggleActive: () => void;
@@ -129,6 +130,22 @@ const Sidebar: React.FC<SidebarProps> = ({ toggleActive }) => {
           </span>
 
           <ul className="sidebar-sub-menu">
+            {/* Billing */}
+            <li className="sidemenu-item mb-[4px] last:mb-0">
+              <LoadingLink
+                href="/dashboard/billing"
+                className={`sidemenu-link rounded-md flex items-center relative transition-all font-medium text-gray-500 dark:text-gray-400 py-[9px] ltr:pl-[14px] ltr:pr-[30px] rtl:pr-[14px] rtl:pl-[30px] hover:text-purple-500 hover:bg-purple-50 w-full text-left dark:hover:bg-[#15203c] ${
+                  pathname?.startsWith("/dashboard/billing") ? "active text-purple-600 bg-purple-50 dark:bg-[#15203c]" : ""
+                }`}
+              >
+                <CreditCard
+                  size={22}
+                  className="transition-all ltr:mr-[10px] rtl:ml-[10px] shrink-0"
+                />
+                Billing
+              </LoadingLink>
+            </li>
+
             <li className="sidemenu-item mb-[4px] last:mb-0">
               <Link
                 href="/dashboard/settings"

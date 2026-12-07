@@ -9,33 +9,45 @@ export type SubscriptionPlan = {
   paystackPlanCode?: string; // e.g. PLN_xxxx
 };
 
+// Keep ids/prices in sync with src/lib/plans.ts (display source of truth).
 export const BILLING_PLANS: Record<string, SubscriptionPlan> = {
   FREE: {
     id: 'free',
-    name: 'Free Starter',
+    name: 'Free',
     price: 0,
     currency: 'NGN',
     features: [
-      'Upload up to 3 CSVs/month',
-      'Basic categorization',
-      'Monthly Summary Report',
-      'Standard Support'
+      '3 uploads/month',
+      'Manual categorization',
+      'Basic summary report',
+      'Standard support'
     ]
   },
   PRO: {
     id: 'pro',
-    name: 'Pro Freelancer',
-    price: 500000, // 5,000 NGN
+    name: 'Pro',
+    price: 300000, // 3,000 NGN / month
     currency: 'NGN',
     features: [
-      'Unlimited CSV Uploads',
-      'Advanced AI Categorization',
-      'Full Tax Report (PDF/Excel)',
-      'Deductible Optimization',
-      'Priority Support',
-      'AI Financial Detective'
+      'Unlimited uploads',
+      'AI categorization & deductibles',
+      'Receipts & full tax reports',
+      'Shareable report links',
+      'Priority support'
     ],
     paystackPlanCode: 'PLN_PRO_TIER_01' 
+  },
+  BUSINESS: {
+    id: 'business',
+    name: 'Business',
+    price: 1500000, // 15,000 NGN / month
+    currency: 'NGN',
+    features: [
+      'Everything in Pro',
+      'Multi-client workspaces',
+      'Priority support',
+      'Early access to new features'
+    ]
   }
 };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useFormatMoney } from "@/lib/use-currency";
 
 interface FinancialStatsProps {
   stats: {
@@ -12,9 +13,7 @@ interface FinancialStatsProps {
 }
 
 const FinancialStats: React.FC<FinancialStatsProps> = ({ stats }) => {
-  const formatCurrency = (amount: number) => {
-    return "₦" + amount.toLocaleString();
-  };
+  const formatCurrency = useFormatMoney();
 
   const statsData = [
     {

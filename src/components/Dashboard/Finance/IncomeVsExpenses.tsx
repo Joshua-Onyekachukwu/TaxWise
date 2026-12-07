@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { ApexOptions } from "apexcharts";
 import dynamic from "next/dynamic";
+import { formatMoney } from "@/lib/format";
+import { useCurrency } from "@/lib/use-currency";
 
 const Chart = dynamic(() => import("react-apexcharts"), { ssr: false });
 
@@ -12,6 +14,7 @@ interface IncomeVsExpensesProps {
 
 const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
   const [isChartLoaded, setChartLoaded] = useState(false);
+  const { currency } = useCurrency();
 
   useEffect(() => {
     setChartLoaded(true);
@@ -77,9 +80,9 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
     yaxis: {
       labels: {
         formatter: (val) => {
-            if (val >= 1000000) return "₦" + (val / 1000000).toFixed(1) + "M";
-            if (val >= 1000) return "₦" + (val / 1000).toFixed(0) + "k";
-            return "₦" + val;
+            if (val >= 1000000) return formatMoney(val / 1000000, currency) + "M";
+            if (val >= 1000) return formatMoney(val / 1000, currency) + "k";
+            return formatMoney(val, currency);
         },
         style: {
           colors: "#64748B",
@@ -90,7 +93,7 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
     tooltip: {
       y: {
         formatter: function (val) {
-          return "₦" + val.toLocaleString();
+          return formatMoney(val, currency);
         },
       },
     },
