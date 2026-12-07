@@ -1,5 +1,7 @@
 # TAXwise — Product Audit & Completion Plan
 
+> **📌 STATUS UPDATE (current):** The audit below reflects the pre-launch state. Since then the app **builds, deploys, and passes production e2e** at https://taxwise-liard.vercel.app. All migrations applied; core pipeline verified. See `README.md` for current features, supported countries (NG/GH/KE), env vars, and roadmap.
+
 **Date:** 2026-12-04
 **Auditor:** Devin (SWE-2)
 **Repository:** https://github.com/Joshua-Onyekachukwu/TaxWise
