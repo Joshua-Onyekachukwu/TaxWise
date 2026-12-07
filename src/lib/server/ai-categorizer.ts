@@ -1,10 +1,11 @@
 /**
  * Optional AI categorization layer.
  *
- * When OPENAI_API_KEY is configured, transactions that the keyword rules
- * could not categorize are sent to an LLM (default gpt-4o-mini, override
- * with OPENAI_MODEL) in batches of up to BATCH_SIZE, capped at
- * MAX_AI_BATCHES calls per upload (~150 transactions).
+ * When an LLM provider key is configured (OPENROUTER_API_KEY, NVIDIA_API_KEY,
+ * or OPENAI_API_KEY — first match wins, or force via AI_PROVIDER),
+ * transactions that the keyword rules could not categorize are sent to an
+ * LLM in batches of up to BATCH_SIZE, capped at MAX_AI_BATCHES calls per
+ * upload (~150 transactions).
  *
  * Everything here is defensive: any failure returns an empty map so the
  * pipeline falls back to rules-only behavior. Never throws, never logs
@@ -38,12 +39,47 @@ const REQUEST_TIMEOUT_MS = 15_000;
 const DEFAULT_MODEL = "gpt-4o-mini";
 const OPENAI_URL = "https://api.openai.com/v1/chat/completions";
 
-export function isAIEnabled(): boolean {
-  return Boolean(process.env.OPENAI_API_KEY);
+// OpenAI-compatible providers. Resolution order: explicit AI_PROVIDER env,
+// then whichever API key is present (OpenRouter > NVIDIA > OpenAI).
+// All three accept the same chat/completions request shape.
+interface AIProvider {
+  name: string;
+  url: string;
+  apiKey: string;
+  model: string;
 }
 
-function model(): string {
-  return process.env.OPENAI_MODEL || DEFAULT_MODEL;
+function resolveProvider(): AIProvider | null {
+  const explicit = (process.env.AI_PROVIDER || "").toLowerCase();
+  const candidates: AIProvider[] = [
+    {
+      name: "openrouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      apiKey: process.env.OPENROUTER_API_KEY || "",
+      model: process.env.OPENROUTER_MODEL || "deepseek/deepseek-chat-v3-0324:free",
+    },
+    {
+      name: "nvidia",
+      url: "https://integrate.api.nvidia.com/v1/chat/completions",
+      apiKey: process.env.NVIDIA_API_KEY || "",
+      model: process.env.NVIDIA_MODEL || "meta/llama-3.3-70b-instruct",
+    },
+    {
+      name: "openai",
+      url: OPENAI_URL,
+      apiKey: process.env.OPENAI_API_KEY || "",
+      model: process.env.OPENAI_MODEL || DEFAULT_MODEL,
+    },
+  ];
+  if (explicit) {
+    const p = candidates.find(c => c.name === explicit);
+    return p && p.apiKey ? p : null;
+  }
+  return candidates.find(c => c.apiKey) ?? null;
+}
+
+export function isAIEnabled(): boolean {
+  return resolveProvider() !== null;
 }
 
 /** Parse the model's message content into per-transaction results. Tolerates
@@ -137,21 +173,25 @@ function buildMessages(
   ];
 }
 
-async function callOpenAI(
+async function callProvider(
   messages: { role: string; content: string }[],
-  apiKey: string
+  provider: AIProvider
 ): Promise<AICategorizeResult[]> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const res = await fetch(OPENAI_URL, {
+    const res = await fetch(provider.url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: `Bearer ${provider.apiKey}`,
+        // OpenRouter recommends these for rankings; harmless elsewhere.
+        ...(provider.name === "openrouter"
+          ? { "HTTP-Referer": "https://taxwise-liard.vercel.app", "X-Title": "TAXwise" }
+          : {}),
       },
       body: JSON.stringify({
-        model: model(),
+        model: provider.model,
         messages,
         temperature: 0,
         response_format: { type: "json_object" },
@@ -173,14 +213,14 @@ async function categorizeBatchWithRetry(
   batch: AICategorizeInput[],
   categories: AICategoryOption[]
 ): Promise<AICategorizeResult[]> {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) return [];
+  const provider = resolveProvider();
+  if (!provider) return [];
   const messages = buildMessages(batch, categories);
 
-  let results = await callOpenAI(messages, apiKey);
+  let results = await callProvider(messages, provider);
   // Retry once if the response yielded nothing parseable
   if (results.length === 0) {
-    results = await callOpenAI(messages, apiKey);
+    results = await callProvider(messages, provider);
   }
   return results;
 }
@@ -189,7 +229,7 @@ async function categorizeBatchWithRetry(
  * Categorize transactions with an LLM. Returns a map keyed by the ORIGINAL
  * index into `transactions` (callers should pass only the uncategorized
  * subset and keep a parallel array of original ids). Empty map on any error
- * or when OPENAI_API_KEY is unset.
+ * or when no provider key is configured.
  */
 export async function categorizeWithAI(
   transactions: AICategorizeInput[],
