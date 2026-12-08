@@ -51,11 +51,11 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
       <div className="bg-[#181d26] border border-[#2a333e] p-8 rounded-2xl shadow-2xl w-full max-w-md">
-        <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-semibold text-white">Create New Account</h2>
-          <button onClick={onClose} className="text-white text-2xl">&times;</button>
+        <div className="flex justify-between items-center mb-5">
+          <h2 className="text-xl font-bold text-white">Create New Account</h2>
+          <button onClick={onClose} className="text-gray-400 hover:text-white text-2xl leading-none">&times;</button>
         </div>
         <form onSubmit={handleSubmit}>
           {error && <p className="text-red-500 mb-4">{error}</p>}
@@ -80,7 +80,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({ isOpen, 
               <option value="EUR">EUR — Euro</option>
             </select>
           </div>
-          <button type="submit" disabled={isSubmitting} className="w-full bg-[#864ffe] text-white py-2.5 rounded-lg hover:bg-[#7c31f6] font-medium transition-colors disabled:bg-gray-500">
+          <button type="submit" disabled={isSubmitting} className="w-full bg-[#864ffe] text-white py-3 rounded-full hover:bg-[#7c31f6] font-semibold transition-all disabled:bg-[#4a1599] disabled:cursor-not-allowed shadow-[0_8px_24px_rgba(134,79,254,0.3)]">
             {isSubmitting ? 'Creating...' : 'Create Account'}
           </button>
         </form>

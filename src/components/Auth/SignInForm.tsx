@@ -7,6 +7,10 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { z } from "zod";
 import { SignInSchema } from "@/lib/schemas";
+import AuthSplitLayout from "@/components/Auth/AuthSplitLayout";
+
+const inputClass =
+  "w-full h-[52px] rounded-xl bg-[#1f252f] border border-[#2a333e] px-4 text-sm text-white placeholder-[#8b95a7] outline-none transition-all focus:border-[#a585ff] focus:ring-2 focus:ring-[#864ffe]/30";
 
 const SignInForm: React.FC = () => {
   const [email, setEmail] = useState("");
@@ -64,132 +68,116 @@ const SignInForm: React.FC = () => {
   };
 
   return (
-    <>
-      <div className="auth-main-content bg-[#0f1217] py-[60px] md:py-[80px] lg:py-[135px]">
-        <div className="mx-auto px-[12.5px] md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1255px]">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-[25px] items-center">
-            <div className="rounded-[25px] order-2 lg:order-1 relative w-full aspect-[646/804] hidden lg:block">
-              <Image
-                src="/images/boy-with-card.jpg"
-                alt="sign-in-image"
-                className="rounded-[25px] object-cover"
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 50vw"
-              />
-            </div>
-
-            <div className="xl:ltr:pl-[90px] xl:rtl:pr-[90px] 2xl:ltr:pl-[120px] 2xl:rtl:pr-[120px] order-1 lg:order-2">
-              <Link href="/" className="inline-block mb-[20px]">
-                <h1 className="text-2xl font-bold text-black dark:text-white">
-                  Taxwise<span className="text-purple-600">.</span>
-                </h1>
-              </Link>
-
-              <div className="my-[17px] md:my-[25px]">
-                <h1 className="!font-semibold !text-[22px] md:!text-xl lg:!text-2xl !mb-[5px] md:!mb-[7px]">
-                  Welcome back!
-                </h1>
-                <p className="font-medium lg:text-md text-[#8b95a7] dark:text-gray-400">
-                  Sign In with your email or social account
-                </p>
-              </div>
-
-              {error && (
-                <div className="mb-4 p-3 bg-[#ff6d57]/10 border border-[#ff6d57]/40 text-[#ff6d57] rounded">
-                  {error}
-                </div>
-              )}
-
-              <div className="flex items-center justify-between mb-[20px] md:mb-[23px] gap-[12px]">
-                <div className="grow">
-                  <button
-                    type="button"
-                    disabled={loading}
-                    onClick={() => handleSocialLogin('google')}
-                    className="flex items-center justify-center gap-3 w-full rounded-md transition-all py-[12px] px-[25px] text-black dark:text-white border border-[#2a333e] bg-[#0f1217] dark:border-[#2a333e] shadow-sm hover:border-purple-500 hover:shadow-md font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {loading ? (
-                      <span className="w-5 h-5 border-2 border-gray-300 border-t-purple-600 rounded-full animate-spin"></span>
-                    ) : (
-                      <Image
-                        src="/images/icons/google.svg"
-                        alt="google"
-                        width={20}
-                        height={20}
-                      />
-                    )}
-                    <span>{loading ? "Redirecting..." : "Continue with Google"}</span>
-                  </button>
-                </div>
-              </div>
-
-              <form onSubmit={handleSignIn}>
-                <div className="mb-[15px] relative">
-                  <label className="mb-[10px] md:mb-[12px] text-black dark:text-white font-medium block">
-                    Email Address
-                  </label>
-                  <input
-                    type="email"
-                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#2a333e] bg-[#181d26] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
-                    placeholder="example@taxwise.ng"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <div className="mb-[15px] relative">
-                  <label className="mb-[10px] md:mb-[12px] text-black dark:text-white font-medium block">
-                    Password
-                  </label>
-                  <input
-                    type="password"
-                    className="h-[55px] rounded-md text-black dark:text-white border border-gray-200 dark:border-[#2a333e] bg-[#181d26] px-[17px] block w-full outline-0 transition-all placeholder:text-gray-500 dark:placeholder:text-gray-400 focus:border-purple-500"
-                    placeholder="Type password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                </div>
-
-                <Link
-                  href="/auth/forgot-password"
-                  className="inline-block text-purple-500 transition-all font-semibold hover:underline"
-                >
-                  Forgot Password?
-                </Link>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className={`md:text-md block w-full text-center transition-all rounded-md font-medium mt-[20px] md:mt-[25px] py-[12px] px-[25px] text-white ${loading ? "bg-green-600 hover:bg-green-500" : "bg-purple-600 hover:bg-purple-500"} disabled:opacity-80 disabled:cursor-not-allowed`}
-                >
-                  <span className="flex items-center justify-center gap-[5px]">
-                    {loading ? (
-                        <>
-                            <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                            <span>Signing In...</span>
-                        </>
-                    ) : "Sign In"}
-                  </span>
-                </button>
-              </form>
-
-              <p className="mt-[15px] md:mt-[20px]">
-                Don’t have an account?{" "}
-                <Link
-                  href="/auth/sign-up"
-                  className="text-purple-500 transition-all font-semibold hover:underline"
-                >
-                  Sign Up
-                </Link>
-              </p>
-            </div>
-          </div>
+    <AuthSplitLayout tagline="Your taxes, finally under control.">
+      <div className="rounded-2xl border border-[#2a333e] bg-[#181d26] p-6 sm:p-8 shadow-[0_24px_60px_rgba(0,0,0,0.35)]">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold text-white">Welcome back!</h1>
+          <p className="text-sm text-[#8b95a7] mt-1">
+            Sign in with your email or social account
+          </p>
         </div>
+
+        {error && (
+          <div className="mb-4 p-3 bg-[#ff6d57]/10 border border-[#ff6d57]/40 text-[#ff6d57] rounded-lg text-sm">
+            {error}
+          </div>
+        )}
+
+        <button
+          type="button"
+          disabled={loading}
+          onClick={() => handleSocialLogin('google')}
+          className="flex items-center justify-center gap-3 w-full rounded-full transition-all py-[12px] px-6 text-sm font-medium text-white border border-[#2a333e] bg-[#1f252f] hover:border-[#864ffe] hover:bg-[#232a36] disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {loading ? (
+            <span className="w-5 h-5 border-2 border-[#8b95a7] border-t-[#864ffe] rounded-full animate-spin"></span>
+          ) : (
+            <Image
+              src="/images/icons/google.svg"
+              alt="google"
+              width={20}
+              height={20}
+            />
+          )}
+          <span>{loading ? "Redirecting..." : "Continue with Google"}</span>
+        </button>
+
+        <div className="flex items-center gap-4 my-6">
+          <div className="h-px flex-1 bg-[#2a333e]" />
+          <span className="text-xs text-[#8b95a7]">or continue with email</span>
+          <div className="h-px flex-1 bg-[#2a333e]" />
+        </div>
+
+        <form onSubmit={handleSignIn}>
+          <div className="mb-4">
+            <label htmlFor="email" className="mb-2 text-sm font-medium text-white block">
+              Email Address
+            </label>
+            <input
+              id="email"
+              type="email"
+              className={inputClass}
+              placeholder="example@taxwise.ng"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="mb-4">
+            <div className="flex items-center justify-between mb-2">
+              <label htmlFor="password" className="text-sm font-medium text-white">
+                Password
+              </label>
+              <Link
+                href="/auth/forgot-password"
+                className="text-sm text-[#a585ff] font-medium transition-colors hover:text-[#864ffe]"
+              >
+                Forgot Password?
+              </Link>
+            </div>
+            <input
+              id="password"
+              type="password"
+              className={inputClass}
+              placeholder="Type password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className={`w-full rounded-full py-[13px] px-6 text-sm font-semibold text-white transition-all disabled:opacity-80 disabled:cursor-not-allowed ${
+              loading
+                ? "bg-green-600 hover:bg-green-500"
+                : "bg-primary-600 hover:bg-primary-700 shadow-[0_8px_24px_rgba(134,79,254,0.35)]"
+            }`}
+          >
+            <span className="flex items-center justify-center gap-2">
+              {loading ? (
+                <>
+                  <span className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                  <span>Signing In...</span>
+                </>
+              ) : "Sign In"}
+            </span>
+          </button>
+        </form>
+
+        <p className="mt-6 text-center text-sm text-[#8b95a7]">
+          Don&apos;t have an account?{" "}
+          <Link
+            href="/auth/sign-up"
+            className="text-[#a585ff] font-semibold transition-colors hover:text-[#864ffe]"
+          >
+            Sign Up
+          </Link>
+        </p>
       </div>
-    </>
+    </AuthSplitLayout>
   );
 };
 

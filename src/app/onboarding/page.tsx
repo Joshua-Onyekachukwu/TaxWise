@@ -149,7 +149,7 @@ export default function OnboardingPage() {
                 </span>
               </div>
               {i < STEPS.length - 1 && (
-                <div className="w-8 h-px bg-[#181d26] mx-1" />
+                <div className="w-8 h-px bg-[#2a333e] mx-1" />
               )}
             </React.Fragment>
           ))}
@@ -238,7 +238,7 @@ export default function OnboardingPage() {
                   type="button"
                   disabled={!canContinueStep1}
                   onClick={() => setStep(1)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
                 >
                   Continue
                   <ArrowRight className="w-4 h-4" />
@@ -339,7 +339,7 @@ export default function OnboardingPage() {
                   type="button"
                   disabled={!canContinueStep2}
                   onClick={() => setStep(2)}
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed text-sm font-semibold transition-colors"
                 >
                   Continue
                   <ArrowRight className="w-4 h-4" />
@@ -397,7 +397,7 @@ export default function OnboardingPage() {
                   type="button"
                   disabled={saving}
                   onClick={handleFinish}
-                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-sm font-semibold transition-colors"
                 >
                   {saving ? (
                     <>

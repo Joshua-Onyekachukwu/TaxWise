@@ -27,7 +27,7 @@ const DeductibleStatus: React.FC<DeductibleStatusProps> = ({ series, savedAmount
   const options: ApexOptions = {
     theme: { mode: "dark" },
     labels: ["Deductible", "Personal", "Review"],
-    colors: ["#37d80a", "#8b95a7", "#fd5812"], // Green, Gray, Orange
+    colors: ["#c6f56f", "#8b95a7", "#fd5812"], // Lime, Gray, Orange
     legend: {
       show: true,
       position: "bottom",
@@ -72,12 +72,15 @@ const DeductibleStatus: React.FC<DeductibleStatusProps> = ({ series, savedAmount
   };
 
   return (
-    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full flex flex-col justify-between">
+    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-2xl border border-[#2a333e] h-full flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between mb-[10px]">
-          <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
-            Deductibles Status
-          </h5>
+          <div>
+            <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
+              Deductibles Status
+            </h5>
+            <p className="text-xs text-gray-500 mt-1">Share of expenses flagged as tax-deductible</p>
+          </div>
         </div>
         
         <div className="flex items-center justify-center">
@@ -107,11 +110,11 @@ const DeductibleStatus: React.FC<DeductibleStatusProps> = ({ series, savedAmount
             
             {/* Savings Highlight Feature */}
             {savedAmount !== undefined && savedAmount > 0 && (
-              <div className="bg-green-50 dark:bg-green-900/20 py-3 px-4 rounded-lg border border-green-100 dark:border-green-900/30">
-                <p className="text-xs text-green-800 dark:text-green-300 font-medium uppercase tracking-wide mb-1">
+              <div className="bg-[#c6f56f]/10 py-3 px-4 rounded-xl border border-[#c6f56f]/25">
+                <p className="text-xs text-[#c6f56f] font-semibold uppercase tracking-wide mb-1">
                   Est. Tax Savings
                 </p>
-                <p className="text-xl font-bold text-green-700 dark:text-green-400">
+                <p className="text-xl font-bold text-[#c6f56f]">
                   {format(savedAmount)}
                 </p>
               </div>

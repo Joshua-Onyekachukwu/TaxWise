@@ -55,7 +55,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-[#181d26] w-full max-w-md rounded-lg shadow-xl p-6 relative">
+      <div className="bg-[#181d26] border border-[#2a333e] w-full max-w-md rounded-2xl shadow-2xl p-6 relative">
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"
@@ -80,7 +80,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
               type="text"
               required
               placeholder="e.g. Uber, Netflix"
-              className="w-full h-[45px] px-3 rounded border border-gray-300 dark:border-[#2a333e] bg-[#1f252f] text-black dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full h-[45px] px-3 rounded-xl border border-[#2a333e] bg-[#0f1217] text-white placeholder-gray-600 focus:ring-2 focus:ring-[#864ffe] outline-none"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
             />
@@ -92,7 +92,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
             </label>
             <select
               required
-              className="w-full h-[45px] px-3 rounded border border-gray-300 dark:border-[#2a333e] bg-[#1f252f] text-black dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
+              className="w-full h-[45px] px-3 rounded-xl border border-[#2a333e] bg-[#0f1217] text-white focus:ring-2 focus:ring-[#864ffe] outline-none"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
             >
@@ -109,7 +109,7 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
             <input
               type="checkbox"
               id="deductible"
-              className="w-4 h-4 text-primary-600 rounded border-gray-300 focus:ring-primary-500"
+              className="w-4 h-4 text-[#864ffe] rounded border-[#2a333e] bg-[#0f1217] focus:ring-[#864ffe] accent-[#864ffe]"
               checked={isDeductible}
               onChange={(e) => setIsDeductible(e.target.checked)}
             />
@@ -122,14 +122,14 @@ const CreateRuleModal: React.FC<CreateRuleModalProps> = ({ isOpen, onClose, onSu
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2 px-4 border border-gray-300 dark:border-[#2a333e] rounded text-gray-700 dark:text-gray-300 hover:bg-[#1f252f]/60 transition-colors font-medium"
+              className="flex-1 py-2.5 px-4 border border-[#2a333e] rounded-full text-gray-300 hover:bg-[#1f252f] transition-colors font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2 px-4 bg-primary-500 text-white rounded hover:bg-primary-600 transition-colors font-medium disabled:opacity-50"
+              className="flex-1 py-2.5 px-4 bg-[#864ffe] text-white rounded-full hover:bg-[#7c31f6] transition-colors font-semibold disabled:opacity-50"
             >
               {loading ? "Creating..." : "Create Rule"}
             </button>

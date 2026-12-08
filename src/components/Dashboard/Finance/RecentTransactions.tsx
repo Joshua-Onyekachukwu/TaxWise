@@ -52,7 +52,7 @@ const RecentTransactions: React.FC = () => {
 
   // Helper for status styling
   const getStatusClass = (tx: Transaction) => {
-    if (tx.status === 'pending_review') return "text-orange-700 bg-orange-100";
+    if (tx.status === 'pending_review') return "text-[#f9eb57] bg-[#f9eb57]/15";
     if (tx.is_deductible) return "text-[#c6f56f] bg-[#c6f56f]/15";
     return "text-[#b5b5b9] bg-[#1f252f]";
   };
@@ -67,7 +67,7 @@ const RecentTransactions: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
+      <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-2xl border border-[#2a333e] h-full">
         <Skeleton className="h-8 w-1/3 mb-6" />
         <div className="space-y-4">
           {[...Array(5)].map((_, i) => (
@@ -88,16 +88,20 @@ const RecentTransactions: React.FC = () => {
 // ... (rest of the file)
 
   return (
-    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
+    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-2xl border border-[#2a333e] h-full">
       <div className="flex items-center justify-between mb-[20px]">
-        <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
-          Recent Transactions
-        </h5>
+        <div>
+          <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
+            Recent Transactions
+          </h5>
+          <p className="text-xs text-gray-500 mt-1">Latest activity across all accounts</p>
+        </div>
         <Link
-          href="/dashboard/uploads"
-          className="text-sm font-medium text-purple-600 hover:text-purple-700 transition-colors"
+          href="/dashboard/transactions"
+          className="inline-flex items-center gap-1 text-sm font-medium text-[#a585ff] hover:text-[#864ffe] transition-colors"
         >
-          View All
+          View all
+          <i className="material-symbols-outlined !text-[16px]">arrow_forward</i>
         </Link>
       </div>
 
@@ -132,7 +136,7 @@ const RecentTransactions: React.FC = () => {
                       {txn.categories?.name || "Uncategorized"}
                     </span>
                   </td>
-                  <td className={`py-[12px] px-[15px] font-bold whitespace-nowrap ${txn.type === 'income' ? 'text-green-600' : 'text-black dark:text-white'}`}>
+                  <td className={`py-[12px] px-[15px] font-bold whitespace-nowrap ${txn.type === 'income' ? 'text-[#c6f56f]' : 'text-black dark:text-white'}`}>
                     {txn.type === 'income' ? '+' : ''}{formatCurrency(Number(txn.amount))}
                   </td>
                   <td className="py-[12px] px-[15px] whitespace-nowrap">

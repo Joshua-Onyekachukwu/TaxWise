@@ -64,7 +64,7 @@ const OnboardingForm = ({ user, onComplete }: { user: any; onComplete: () => voi
         <form onSubmit={handleSubmit} className="space-y-4">
             <div>
                 <label htmlFor="userType" className="block text-sm font-medium text-white/90">I am a...</label>
-                <select id="userType" value={userType} onChange={(e) => setUserType(e.target.value)} className="block w-full px-3 py-2 mt-1 bg-white/10 border border-white/20 rounded-md shadow-sm text-white focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                <select id="userType" value={userType} onChange={(e) => setUserType(e.target.value)} className="block w-full px-3 py-2.5 mt-1 bg-white/10 border border-white/20 rounded-xl shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-[#864ffe] focus:border-transparent">
                     <option value="individual">Individual</option>
                     <option value="freelancer">Freelancer</option>
                     <option value="business">Small Business</option>
@@ -73,14 +73,14 @@ const OnboardingForm = ({ user, onComplete }: { user: any; onComplete: () => voi
             </div>
             <div>
                 <label htmlFor="currency" className="block text-sm font-medium text-white/90">My primary currency is...</label>
-                <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="block w-full px-3 py-2 mt-1 bg-white/10 border border-white/20 rounded-md shadow-sm text-white focus:outline-none focus:ring-purple-500 focus:border-purple-500">
+                <select id="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} className="block w-full px-3 py-2.5 mt-1 bg-white/10 border border-white/20 rounded-xl shadow-sm text-white focus:outline-none focus:ring-2 focus:ring-[#864ffe] focus:border-transparent">
                     <option value="NGN">Nigerian Naira (NGN)</option>
                     <option value="USD">US Dollar (USD)</option>
                     <option value="GBP">British Pound (GBP)</option>
                 </select>
                 {errors?.fieldErrors.currency_code && <p className="text-red-400 text-sm mt-1">{errors.fieldErrors.currency_code[0]}</p>}
             </div>
-            <button type="submit" disabled={isSubmitting} className="w-full px-4 py-2 text-purple-900 bg-white rounded-md font-bold hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 disabled:bg-gray-400">
+            <button type="submit" disabled={isSubmitting} className="w-full px-4 py-2.5 text-[#4a1599] bg-white rounded-full font-bold hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#864ffe] disabled:bg-gray-400 transition-colors">
                 {isSubmitting ? 'Saving...' : 'Complete Setup'}
             </button>
         </form>
@@ -198,7 +198,7 @@ const WelcomeBanner: React.FC = () => {
             <AccountFilter />
             <LoadingLink
                 href="/dashboard/uploads/create"
-                className="inline-flex justify-center items-center gap-[8px] bg-primary-600 text-white py-[10px] px-[20px] rounded-lg text-sm font-medium hover:bg-primary-700 transition-all shadow-sm"
+                className="inline-flex justify-center items-center gap-[8px] bg-[#864ffe] text-white py-[10px] px-[22px] rounded-full text-sm font-semibold hover:bg-[#7c31f6] transition-all shadow-[0_8px_24px_rgba(134,79,254,0.3)]"
             >
                 <i className="material-symbols-outlined !text-[20px]">add</i>
                 Upload New

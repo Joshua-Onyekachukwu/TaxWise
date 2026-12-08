@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
+import AuthCardLayout from '@/components/Auth/AuthCardLayout';
 
 export default function UpdatePasswordPage() {
   const supabase = createClient();
@@ -40,39 +41,41 @@ export default function UpdatePasswordPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-[#0f1217]">
-      <div className="w-full max-w-md p-8 space-y-6 bg-[#181d26] border border-[#2a333e] rounded-2xl shadow-xl">
-        <h1 className="text-2xl font-bold text-center text-white">Update Password</h1>
-        <form onSubmit={handleUpdatePassword} className="space-y-6">
-          <div>
-            <label htmlFor="password" className="block text-sm font-medium text-[#b5b5b9]">
-              New Password
-            </label>
-            <div className="mt-1">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full px-3 py-2 placeholder-gray-500 border border-[#2a333e] bg-[#1f252f] text-white rounded-md shadow-sm appearance-none focus:outline-none focus:ring-primary-500 focus:border-primary-500 sm:text-sm"
-              />
-            </div>
-          </div>
-
-          <div>
-            <button
-              type="submit"
-              className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500"
-            >
-              Update Password
-            </button>
-          </div>
-        </form>
-        {message && <p className="text-green-500">{message}</p>}
-        {error && <p className="text-red-500">{error}</p>}
+    <AuthCardLayout>
+      <div className="mb-6 text-center">
+        <span className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#864ffe]/15">
+          <i className="material-symbols-outlined text-[#a585ff] !text-[24px]">lock</i>
+        </span>
+        <h1 className="text-2xl font-bold text-white">Update Password</h1>
+        <p className="mt-1 text-sm text-[#8b95a7]">Enter your new password below.</p>
       </div>
-    </div>
+
+      <form onSubmit={handleUpdatePassword} className="space-y-4">
+        <div>
+          <label htmlFor="password" className="mb-2 text-sm font-medium text-white block">
+            New Password
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full h-[52px] rounded-xl bg-[#1f252f] border border-[#2a333e] px-4 text-sm text-white placeholder-[#8b95a7] outline-none transition-all focus:border-[#a585ff] focus:ring-2 focus:ring-[#864ffe]/30"
+          />
+        </div>
+
+        <button
+          type="submit"
+          className="w-full rounded-full py-[13px] px-6 text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 transition-all shadow-[0_8px_24px_rgba(134,79,254,0.35)] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#864ffe] focus:ring-offset-[#181d26]"
+        >
+          Update Password
+        </button>
+      </form>
+
+      {message && <p className="mt-4 text-center text-sm text-green-500">{message}</p>}
+      {error && <p className="mt-4 text-center text-sm text-[#ff6d57]">{error}</p>}
+    </AuthCardLayout>
   );
 }

@@ -450,3 +450,76 @@ button {
     }
   }
 }
+
+/* ==========================================================================
+   Print styles — light, ink-friendly tax reports
+   --------------------------------------------------------------------------
+   Reports are printed/shared with accountants. The app is dark-themed
+   (.dark stays on <html> during print, and many surfaces use hardcoded
+   hex utilities like bg-[#1f252f]), so we neutralize those utilities inside
+   .print-report and hide app chrome. Anything already using light utilities
+   (bg-amber-50, bg-red-50, text-gray-500, ...) is left untouched.
+   ========================================================================== */
+@media print {
+  /* App chrome never prints */
+  .sidebar-area,
+  .header-area {
+    display: none !important;
+  }
+
+  /* Dashboard layout: drop sidebar offset, fixed-header spacer and padding */
+  .main-content {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    background: #ffffff !important;
+  }
+  .main-content-container {
+    padding: 0 !important;
+  }
+  .main-content-container > div:first-child {
+    display: none !important; /* h-[72px] fixed-header spacer */
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  /* Report root: force a light canvas */
+  .print-report {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  /* Dark surfaces (hardcoded hex + dark: variants) -> white boxed cards */
+  .print-report [class*="bg-[#"],
+  .print-report [class*="dark:bg-"] {
+    background-color: #ffffff !important;
+    border: 1px solid #d1d5db !important;
+  }
+
+  /* Table headers keep a subtle gray so rows stay readable */
+  .print-report thead,
+  .print-report thead [class*="bg-[#"],
+  .print-report thead [class*="dark:bg-"] {
+    background-color: #f3f4f6 !important;
+  }
+
+  /* Dark text utilities -> near-black */
+  .print-report [class*="dark:text-"],
+  .print-report [class*="text-white"],
+  .print-report [class*="text-[#"] {
+    color: #111827 !important;
+  }
+
+  /* Dark borders -> light gray */
+  .print-report [class*="border-[#"],
+  .print-report [class*="dark:border-"] {
+    border-color: #d1d5db !important;
+  }
+
+  /* No shadows / glows on paper */
+  .print-report [class*="shadow"] {
+    box-shadow: none !important;
+  }
+}

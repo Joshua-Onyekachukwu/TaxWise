@@ -126,7 +126,7 @@ const UploadDetailsPage: React.FC = () => {
           <button 
             onClick={handleRunAnalysis}
             disabled={isAnalyzing}
-            className="bg-primary-500 text-white py-[8px] px-[15px] rounded-md text-sm font-medium hover:bg-primary-400 transition-all disabled:opacity-50 flex items-center gap-2"
+            className="bg-[#864ffe] text-white py-[9px] px-[18px] rounded-full text-sm font-semibold hover:bg-[#7c31f6] transition-all disabled:opacity-50 flex items-center gap-2 shadow-[0_6px_18px_rgba(134,79,254,0.3)]"
           >
             {isAnalyzing ? (
               <>
@@ -143,9 +143,10 @@ const UploadDetailsPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="border border-[#2a333e] rounded-md overflow-hidden">
-        <table className="w-full text-left border-collapse">
-          <thead>
+      <div className="border border-[#2a333e] rounded-xl overflow-hidden bg-[#0f1217]/40">
+        <div className="max-h-[60vh] overflow-auto">
+        <table className="w-full text-left border-collapse min-w-[720px]">
+          <thead className="sticky top-0 z-10">
             <tr className="bg-[#1f252f] text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-[#2a333e]">
               <th className="p-[15px]">Date</th>
               <th className="p-[15px]">Description</th>
@@ -201,6 +202,7 @@ const UploadDetailsPage: React.FC = () => {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

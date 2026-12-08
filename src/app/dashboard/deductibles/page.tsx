@@ -118,29 +118,47 @@ const DeductiblesPage: React.FC = () => {
 
   return (
     <div className="text-white min-h-[calc(100vh-220px)]">
-      <div className="flex items-center justify-between mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold">Manage Deductibles</h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            {totals.count} expense{totals.count === 1 ? '' : 's'} shown · {format(totals.deductible)} marked deductible
+          <h1 className="text-2xl md:text-3xl font-bold text-black dark:text-white">Manage Deductibles</h1>
+          <p className="text-sm text-gray-500 mt-1">
+            Review expenses and mark which ones are tax-deductible.
           </p>
-          <TaxDisclaimerLine className="mt-1" />
+          <TaxDisclaimerLine className="mt-2" />
         </div>
         <button
           onClick={() => setShowAll(!showAll)}
-          className="px-4 py-2 bg-[#1f252f] border border-[#2a333e] text-[#eaeceb] rounded-lg hover:bg-[#252d3a] text-sm transition-colors"
+          className={`shrink-0 px-4 py-2 border rounded-full text-sm font-medium transition-colors ${
+            showAll
+              ? 'bg-[#864ffe]/15 border-[#864ffe]/50 text-[#a585ff]'
+              : 'bg-[#1f252f] border-[#2a333e] text-[#eaeceb] hover:bg-[#252d3a]'
+          }`}
         >
           {showAll ? 'Show review items only' : 'Show all expenses'}
         </button>
       </div>
 
+      {/* Summary strip */}
+      <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl p-5">
+          <p className="text-xs text-gray-500 uppercase tracking-wide font-medium">Expenses shown</p>
+          <p className="text-2xl font-bold text-white mt-1">{totals.count}</p>
+        </div>
+        <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl p-5">
+          <p className="text-xs text-[#c6f56f] uppercase tracking-wide font-medium">Marked deductible</p>
+          <p className="text-2xl font-bold text-[#c6f56f] mt-1">{format(totals.deductible)}</p>
+        </div>
+      </div>
+
       {visibleTransactions.length === 0 ? (
-        <div className="bg-[#1f252f] rounded-lg shadow p-10 text-center">
-          <span className="material-symbols-outlined !text-5xl text-gray-400 dark:text-gray-500 mb-3">savings</span>
-          <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">
+        <div className="bg-[#181d26] border border-dashed border-[#2a333e] rounded-2xl p-10 md:p-14 text-center">
+          <div className="w-16 h-16 bg-[#c6f56f]/15 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <span className="material-symbols-outlined !text-4xl text-[#c6f56f]">savings</span>
+          </div>
+          <h3 className="text-lg font-bold text-white mb-1">
             {transactions.length === 0 ? 'No expenses found' : 'Nothing to review'}
           </h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+          <p className="text-sm text-gray-500 mb-5 max-w-sm mx-auto">
             {transactions.length === 0
               ? 'Upload a bank statement and we will surface deductible expenses for you.'
               : 'All expenses have been categorized. Toggle "Show all expenses" to review non-deductible items.'}
@@ -148,7 +166,7 @@ const DeductiblesPage: React.FC = () => {
           {transactions.length === 0 && (
             <Link
               href="/dashboard/uploads/create"
-              className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-md transition-colors"
+              className="inline-flex items-center gap-2 bg-[#864ffe] hover:bg-[#7c31f6] text-white text-sm font-semibold px-6 py-2.5 rounded-full transition-all"
             >
               <span className="material-symbols-outlined !text-lg">upload_file</span>
               Upload a statement
@@ -156,30 +174,31 @@ const DeductiblesPage: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full bg-[#1f252f] rounded-lg shadow">
-            <thead>
-              <tr className="bg-gray-100 dark:bg-[#1f252f]">
-                <th className="p-4 text-left">Date</th>
-                <th className="p-4 text-left">Description</th>
-                <th className="p-4 text-left">Amount</th>
-                <th className="p-4 text-left">Category</th>
-                <th className="p-4 text-left">Deductible</th>
+        <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl overflow-hidden">
+          <div className="max-h-[65vh] overflow-auto">
+          <table className="w-full text-sm min-w-[760px]">
+            <thead className="sticky top-0 z-10 bg-[#1f252f]">
+              <tr className="border-b border-[#2a333e]">
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Date</th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Description</th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Amount</th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Category</th>
+                <th className="px-5 py-3.5 text-left text-xs font-semibold text-gray-500 uppercase tracking-wide">Deductible</th>
               </tr>
             </thead>
             <tbody>
               {visibleTransactions.map(tx => (
-                <tr key={tx.id} className="border-b border-gray-200 dark:border-[#2a333e]">
-                  <td className="p-4 whitespace-nowrap">{new Date(tx.date).toLocaleDateString()}</td>
-                  <td className="p-4 max-w-md truncate">{tx.description}</td>
-                  <td className={`p-4 whitespace-nowrap ${tx.type === 'income' ? 'text-green-500' : 'text-red-500'}`}>
+                <tr key={tx.id} className="border-b border-[#2a333e]/60 last:border-0 hover:bg-[#1f252f]/50 transition-colors">
+                  <td className="px-5 py-3.5 whitespace-nowrap text-gray-400">{new Date(tx.date).toLocaleDateString()}</td>
+                  <td className="px-5 py-3.5 max-w-md truncate text-white">{tx.description}</td>
+                  <td className={`px-5 py-3.5 whitespace-nowrap font-semibold ${tx.type === 'income' ? 'text-[#c6f56f]' : 'text-white'}`}>
                     {format(Number(tx.amount))}
                   </td>
-                  <td className="p-4">
+                  <td className="px-5 py-3.5">
                     <select
                       value={tx.category_id || ''}
                       onChange={(e) => handleCategoryChange(tx.id, e.target.value)}
-                      className="bg-gray-100 dark:bg-[#1f252f] dark:text-white p-2 rounded border dark:border-gray-200 dark:border-[#2a333e]"
+                      className="bg-[#0f1217] text-white px-3 py-1.5 rounded-lg border border-[#2a333e] text-sm focus:outline-none focus:border-[#a585ff] max-w-[180px]"
                     >
                       <option value="">Uncategorized</option>
                       {categories.map(cat => (
@@ -187,18 +206,26 @@ const DeductiblesPage: React.FC = () => {
                       ))}
                     </select>
                   </td>
-                  <td className="p-4">
+                  <td className="px-5 py-3.5">
                     <button
                       onClick={() => toggleDeductible(tx.id, tx.is_deductible)}
-                      className={`px-4 py-2 rounded ${tx.is_deductible ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-300 hover:bg-gray-400 dark:bg-gray-600 dark:hover:bg-gray-500'}`}
+                      className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors ${
+                        tx.is_deductible ? 'bg-[#c6f56f]' : 'bg-[#2a333e]'
+                      }`}
+                      role="switch"
+                      aria-checked={tx.is_deductible}
+                      title={tx.is_deductible ? 'Marked deductible — click to undo' : 'Mark as deductible'}
                     >
-                      {tx.is_deductible ? 'Yes' : 'No'}
+                      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform ${
+                        tx.is_deductible ? 'translate-x-6' : 'translate-x-1'
+                      }`} />
                     </button>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </div>

@@ -98,7 +98,7 @@ const AnalysisContent: React.FC = () => {
   const chartOptions: ApexOptions = {
     theme: { mode: "dark" },
     chart: { type: 'line', stacked: false, toolbar: { show: false } },
-    colors: ["#37D80A", "#FD5812", "#864ffe"],
+    colors: ["#c6f56f", "#fd5812", "#864ffe"],
     dataLabels: { enabled: false },
     stroke: { width: [0, 0, 3], curve: 'smooth' },
     xaxis: { categories: monthlyData.categories },
@@ -127,37 +127,50 @@ const AnalysisContent: React.FC = () => {
 
   return (
     <div className="rounded-2xl border border-[#2a333e] bg-[#181d26] p-6 md:p-8 min-h-[calc(100vh-140px)]">
-      <div className="flex justify-between items-center mb-[25px]">
-        <h2 className="text-xl font-bold text-black dark:text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-[25px]">
+        <div>
+          <h2 className="text-xl font-bold text-black dark:text-white">
             {uploadId ? "Analysis Result" : "Financial Analysis"}
-        </h2>
+          </h2>
+          <p className="text-sm text-gray-500 mt-1">Cash-flow trends and your largest transactions.</p>
+        </div>
         {uploadId && (
-            <a href="/dashboard/analysis" className="text-sm text-primary-500 hover:underline">
-                View All History
+            <a href="/dashboard/analysis" className="text-sm font-medium text-[#a585ff] hover:text-[#864ffe] transition-colors">
+                View All History →
             </a>
         )}
       </div>
 
       {/* Tax Readiness Callout */}
-      <div className="mb-[30px] bg-gradient-to-r from-purple-600 to-purple-600 rounded-lg p-[25px] text-white flex flex-col md:flex-row items-center justify-between shadow-lg">
-        <div>
-          <h3 className="text-xl font-bold mb-[5px]">Tax Readiness Check</h3>
-          <p className="opacity-90 max-w-[500px]">
-             You have analyzed your cash flow. Now let's see how much you can save.
-             We've identified potential deductions that could reduce your tax liability.
-          </p>
+      <div className="mb-[30px] rounded-2xl p-[25px] md:p-[30px] text-white relative overflow-hidden"
+        style={{ background: "linear-gradient(120deg, #4a1599 0%, #864ffe 60%, #6d1fe2 100%)" }}>
+        <div className="absolute top-0 right-0 w-[280px] h-[280px] bg-white opacity-5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+        <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+          <div>
+            <h3 className="text-xl font-bold mb-[6px] flex items-center gap-2">
+              <span className="material-symbols-outlined !text-[24px]">verified_user</span>
+              Tax Readiness Check
+            </h3>
+            <p className="opacity-90 max-w-[520px] text-sm leading-relaxed">
+               You have analyzed your cash flow. Now let's see how much you can save.
+               We've identified potential deductions that could reduce your tax liability.
+            </p>
+          </div>
+          <a 
+            href="/dashboard/reports" 
+            className="shrink-0 bg-white text-[#4a1599] py-[11px] px-[26px] rounded-full font-bold text-sm hover:bg-purple-50 transition-all shadow-md"
+          >
+            View Tax Report
+          </a>
         </div>
-        <a 
-          href="/dashboard/reports" 
-          className="mt-[15px] md:mt-0 bg-white text-purple-600 py-[10px] px-[25px] rounded-md font-bold hover:bg-gray-100 transition-all shadow-md"
-        >
-          View Tax Report
-        </a>
       </div>
 
       {/* Monthly Trend Chart */}
-      <div className="mb-[30px] border border-[#2a333e] rounded-md p-[20px]">
-        <h3 className="text-lg font-semibold mb-[15px]">Monthly Cash Flow</h3>
+      <div className="mb-[30px] bg-[#181d26] border border-[#2a333e] rounded-2xl p-[20px] md:p-[25px]">
+        <div className="mb-[15px]">
+          <h3 className="text-lg font-semibold text-black dark:text-white">Monthly Cash Flow</h3>
+          <p className="text-xs text-gray-500 mt-0.5">Income, expenses and net position by month</p>
+        </div>
         {monthlyData.categories.length > 0 ? (
             <Chart options={chartOptions} series={series} type="bar" height={350} />
         ) : (
@@ -171,14 +184,16 @@ const AnalysisContent: React.FC = () => {
 
       {/* Top Merchants / Descriptions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-[25px]">
-        <div>
-            <h3 className="text-lg font-semibold mb-[15px]">Largest Transactions</h3>
-            <div className="border border-[#2a333e] rounded-md overflow-hidden">
-                <table className="w-full text-left text-sm">
+        <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl overflow-hidden">
+            <div className="px-[20px] md:px-[25px] pt-[20px] pb-[12px]">
+              <h3 className="text-lg font-semibold text-black dark:text-white">Largest Expenses</h3>
+              <p className="text-xs text-gray-500 mt-0.5">Your biggest outflows in this period</p>
+            </div>
+            <table className="w-full text-left text-sm">
                     <thead className="bg-[#1f252f]">
                         <tr>
-                            <th className="p-3">Description</th>
-                            <th className="p-3 text-right">Amount</th>
+                            <th className="px-[20px] md:px-[25px] py-3 text-xs font-semibold text-gray-500 uppercase">Description</th>
+                            <th className="px-[20px] md:px-[25px] py-3 text-xs font-semibold text-gray-500 uppercase text-right">Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -190,24 +205,25 @@ const AnalysisContent: React.FC = () => {
                             </tr>
                         ) : (
                             topExpenses.map(tx => (
-                            <tr key={tx.id} className="border-b border-[#2a333e] last:border-0">
-                                <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
-                                <td className="p-3 text-right font-medium">{formatMoney(Number(tx.amount), currency)}</td>
+                            <tr key={tx.id} className="border-b border-[#2a333e] last:border-0 hover:bg-[#1f252f]/50 transition-colors">
+                                <td className="px-[20px] md:px-[25px] py-3 truncate max-w-[200px] text-white">{tx.description}</td>
+                                <td className="px-[20px] md:px-[25px] py-3 text-right font-semibold text-[#fd5812]">{formatMoney(Number(tx.amount), currency)}</td>
                             </tr>
                         )))}
                     </tbody>
                 </table>
-            </div>
         </div>
 
-        <div>
-            <h3 className="text-lg font-semibold mb-[15px]">Income Sources</h3>
-            <div className="border border-[#2a333e] rounded-md overflow-hidden">
-                <table className="w-full text-left text-sm">
+        <div className="bg-[#181d26] border border-[#2a333e] rounded-2xl overflow-hidden">
+            <div className="px-[20px] md:px-[25px] pt-[20px] pb-[12px]">
+              <h3 className="text-lg font-semibold text-black dark:text-white">Income Sources</h3>
+              <p className="text-xs text-gray-500 mt-0.5">Where your money came from</p>
+            </div>
+            <table className="w-full text-left text-sm">
                     <thead className="bg-[#1f252f]">
                         <tr>
-                            <th className="p-3">Source</th>
-                            <th className="p-3 text-right">Amount</th>
+                            <th className="px-[20px] md:px-[25px] py-3 text-xs font-semibold text-gray-500 uppercase">Source</th>
+                            <th className="px-[20px] md:px-[25px] py-3 text-xs font-semibold text-gray-500 uppercase text-right">Amount</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -219,14 +235,13 @@ const AnalysisContent: React.FC = () => {
                             </tr>
                         ) : (
                             topIncome.map(tx => (
-                            <tr key={tx.id} className="border-b border-[#2a333e] last:border-0">
-                                <td className="p-3 truncate max-w-[200px]">{tx.description}</td>
-                                <td className="p-3 text-right font-medium text-green-600">{formatMoney(Number(tx.amount), currency)}</td>
+                            <tr key={tx.id} className="border-b border-[#2a333e] last:border-0 hover:bg-[#1f252f]/50 transition-colors">
+                                <td className="px-[20px] md:px-[25px] py-3 truncate max-w-[200px] text-white">{tx.description}</td>
+                                <td className="px-[20px] md:px-[25px] py-3 text-right font-semibold text-[#c6f56f]">{formatMoney(Number(tx.amount), currency)}</td>
                             </tr>
                         )))}
                     </tbody>
                 </table>
-            </div>
         </div>
       </div>
 

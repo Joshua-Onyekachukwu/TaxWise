@@ -93,11 +93,11 @@ export default async function BillingPage() {
         <h3 className="text-lg font-semibold text-black dark:text-white mb-[15px] border-b border-[#2a333e] pb-[10px]">
           Current plan
         </h3>
-        <div className="bg-gray-50 dark:bg-[#181d26]/50 border border-gray-200 dark:border-[#2a333e] rounded-lg p-6 max-w-[800px]">
+        <div className="bg-[#0f1217]/60 border border-[#2a333e] rounded-2xl p-6 max-w-[800px]">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-purple-600 dark:text-purple-400">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-[#864ffe]/15 rounded-2xl flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[#a585ff]">
                   credit_card
                 </span>
               </div>
@@ -135,7 +135,7 @@ export default async function BillingPage() {
 
           {/* Manage subscription */}
           {isPaying && (
-            <div className="mt-5 pt-5 border-t border-gray-200 dark:border-[#2a333e]">
+            <div className="mt-5 pt-5 border-t border-[#2a333e]">
               <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-1">
                 Manage subscription
               </h5>

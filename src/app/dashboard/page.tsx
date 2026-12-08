@@ -7,6 +7,7 @@ import IncomeVsExpenses from "@/components/Dashboard/Finance/IncomeVsExpenses";
 import DeductibleStatus from "@/components/Dashboard/Finance/DeductibleStatus";
 import TaxDeadlineBanner from "@/components/Dashboard/TaxDeadlineBanner";
 import ActiveEmptyState from "@/components/Dashboard/ActiveEmptyState";
+import QuickActions from "@/components/Dashboard/QuickActions";
 import { getDashboardStats } from "@/app/actions/dashboard";
 
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ accountId?: string }> }) {
@@ -19,33 +20,35 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      {/* 1. Welcome Banner */}
+      {/* 1. Welcome Banner + deadline notice */}
       <WelcomeBanner />
       <TaxDeadlineBanner />
 
-      {/* 2. Financial Stats (Top Cards) */}
+      {/* 2. Stat cards */}
       <FinancialStats stats={data.stats} />
 
-      {/* 3. Charts Row (Income vs Expenses + Deductible Status) */}
+      {/* 3. Cash-flow chart (full width) */}
+      <div className="mb-[30px]">
+        <IncomeVsExpenses data={data.incomeVsExpense} />
+      </div>
+
+      {/* 4. Recent activity + tax position */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-[30px] mb-[30px]">
         <div className="xl:col-span-2">
-          <IncomeVsExpenses data={data.incomeVsExpense} />
+          <RecentTransactions />
         </div>
         <div className="xl:col-span-1">
           <DeductibleStatus series={data.deductibleSeries} savedAmount={data.stats.estTaxSaved} />
         </div>
       </div>
 
-      {/* 4. Bottom Grid (Spending + Transactions) */}
+      {/* 5. Spending breakdown + quick actions */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-[30px]">
-        {/* Left Column: Spending Chart */}
         <div className="xl:col-span-1">
           <SpendingOverview data={data.spendingOverview} />
         </div>
-
-        {/* Right Column: Recent Transactions (Wider) */}
         <div className="xl:col-span-2">
-          <RecentTransactions />
+          <QuickActions />
         </div>
       </div>
     </>

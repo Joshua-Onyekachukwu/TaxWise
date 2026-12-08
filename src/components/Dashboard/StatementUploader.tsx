@@ -18,6 +18,7 @@ const STAGE_LABELS: Record<Exclude<Stage, 'idle' | 'done'>, string> = {
 export const StatementUploader: React.FC = () => {
   const [files, setFiles] = useState<File[]>([]);
   const [isUploading, setIsUploading] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
   const [selectedAccountId, setSelectedAccountId] = useState('');
   const [stage, setStage] = useState<Stage>('idle');
   const [currentFileIndex, setCurrentFileIndex] = useState(0);
@@ -35,8 +36,14 @@ export const StatementUploader: React.FC = () => {
     return () => clearTimeout(timer);
   }, [isUploading, stage, currentFileIndex]);
 
+  const formatBytes = (bytes: number) => {
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
   const handleFileDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
+    setIsDragging(false);
     const droppedFiles = Array.from(e.dataTransfer.files);
     setFiles(prevFiles => [...prevFiles, ...droppedFiles]);
   };
@@ -122,16 +129,28 @@ export const StatementUploader: React.FC = () => {
   const activeFile = isUploading ? files[currentFileIndex] : null;
 
   return (
-    <div className="p-6 bg-[#181d26] border border-[#2a333e] rounded-xl">
-      <h2 className="text-xl font-semibold text-white mb-4">Upload Bank Statements</h2>
+    <div className="p-6 md:p-8 bg-[#181d26] border border-[#2a333e] rounded-2xl">
+      {/* Dropzone */}
       <div
-        className="border-2 border-dashed border-[#2a333e] rounded-xl p-10 text-center cursor-pointer hover:border-[#a585ff]/60 transition-colors transition-colors"
-        onDragOver={(e) => e.preventDefault()}
+        className={`border-2 border-dashed rounded-2xl p-10 md:p-12 text-center cursor-pointer transition-all ${
+          isDragging
+            ? 'border-[#864ffe] bg-[#864ffe]/10 scale-[1.01]'
+            : 'border-[#2a333e] hover:border-[#a585ff]/60 hover:bg-[#1f252f]/50'
+        }`}
+        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+        onDragLeave={() => setIsDragging(false)}
         onDrop={handleFileDrop}
-        onClick={() => document.getElementById('statement-file-input')?.click()}
+        onClick={() => { if (!isUploading) document.getElementById('statement-file-input')?.click(); }}
       >
-        <span className="material-symbols-outlined !text-4xl text-gray-500 mb-2">upload_file</span>
-        <p className="text-gray-400">Drag and drop your PDF or CSV files here, or click to browse</p>
+        <div className={`w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center transition-colors ${isDragging ? 'bg-[#864ffe]/20' : 'bg-[#864ffe]/10'}`}>
+          <span className="material-symbols-outlined !text-4xl text-[#a585ff]">upload_file</span>
+        </div>
+        <p className="text-white font-semibold">
+          {isDragging ? 'Drop files here' : 'Drag & drop your statements here'}
+        </p>
+        <p className="text-sm text-gray-500 mt-1">
+          or <span className="text-[#a585ff] font-medium">click to browse</span> — PDF or CSV, multiple files supported
+        </p>
         <input
           id="statement-file-input"
           type="file"
@@ -141,34 +160,55 @@ export const StatementUploader: React.FC = () => {
           onChange={handleFileSelect}
         />
       </div>
-      <div className="mt-4">
-        {files.map((file, i) => (
-          <div key={`${file.name}-${i}`} className="flex items-center justify-between text-white py-1">
-            <span className="truncate text-sm">{file.name}</span>
-            {!isUploading && (
-              <button
-                type="button"
-                onClick={() => handleRemoveFile(i)}
-                className="text-gray-500 hover:text-red-400 ml-3"
-                aria-label={`Remove ${file.name}`}
-              >
-                <span className="material-symbols-outlined !text-lg">close</span>
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
-      <div className="mt-4">
+      <p className="text-xs text-gray-500 mt-3 flex items-start gap-1.5">
+        <span className="material-symbols-outlined !text-[14px] mt-px">info</span>
+        Works with PDF and CSV exports from GTBank, Access Bank, Zenith, UBA, Kuda and most other banks. Transactions are parsed and categorized automatically after upload.
+      </p>
+
+      {/* Selected files */}
+      {files.length > 0 && (
+        <div className="mt-5 space-y-2">
+          {files.map((file, i) => (
+            <div key={`${file.name}-${i}`} className="flex items-center gap-3 bg-[#0f1217] border border-[#2a333e] rounded-xl px-4 py-2.5">
+              <span className={`material-symbols-outlined !text-[20px] ${file.name.toLowerCase().endsWith('.pdf') ? 'text-[#fd5812]' : 'text-[#83e7ee]'}`}>
+                {file.name.toLowerCase().endsWith('.pdf') ? 'picture_as_pdf' : 'csv'}
+              </span>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm text-white truncate">{file.name}</p>
+                <p className="text-xs text-gray-500">{formatBytes(file.size)}</p>
+              </div>
+              {!isUploading && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveFile(i)}
+                  className="text-gray-500 hover:text-red-400 p-1"
+                  aria-label={`Remove ${file.name}`}
+                >
+                  <span className="material-symbols-outlined !text-lg">close</span>
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Account selector */}
+      <div className="mt-5">
+        <label className="block text-sm font-medium text-[#b5b5b9] mb-1.5">Bank account</label>
         <AccountSelector selectedAccountId={selectedAccountId} setSelectedAccountId={setSelectedAccountId} />
+        <p className="text-xs text-gray-500 mt-1.5">Transactions from this upload will be linked to the selected account.</p>
       </div>
+
       <button
         onClick={handleUpload}
-        disabled={isUploading || files.length === 0}
-        className="mt-4 w-full bg-[#864ffe] text-white py-2.5 rounded-lg hover:bg-[#7c31f6] transition-colors font-medium disabled:bg-gray-500 disabled:cursor-not-allowed transition-colors"
+        disabled={isUploading || files.length === 0 || !selectedAccountId}
+        className="mt-5 w-full bg-[#864ffe] text-white py-3 rounded-full hover:bg-[#7c31f6] transition-all font-semibold disabled:bg-[#4a1599] disabled:cursor-not-allowed disabled:opacity-60 shadow-[0_8px_24px_rgba(134,79,254,0.3)]"
       >
         {isUploading
           ? (stage === 'done' ? 'Finishing…' : `${STAGE_LABELS[stage as Exclude<Stage, 'idle' | 'done'>]}…`)
-          : 'Upload'}
+          : files.length === 0
+            ? 'Upload'
+            : `Upload ${files.length} file${files.length === 1 ? '' : 's'}`}
       </button>
 
       {isUploading && (

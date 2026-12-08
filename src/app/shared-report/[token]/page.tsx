@@ -92,7 +92,7 @@ export default async function SharedReportPage({
   const year = new Date().getFullYear();
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-[#0f1217] py-10 px-4">
+    <div className="min-h-screen bg-gray-50 dark:bg-[#0f1217] py-10 px-4 print-report">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
           <p className="text-xs text-gray-500 uppercase tracking-wide">Shared Tax Report{share.label ? ` — ${share.label}` : ""}</p>

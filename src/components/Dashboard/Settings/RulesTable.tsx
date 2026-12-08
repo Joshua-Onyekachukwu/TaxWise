@@ -18,7 +18,7 @@ interface RulesTableProps {
 
 const RulesTable: React.FC<RulesTableProps> = ({ rules, onDelete }) => {
   return (
-    <div className="overflow-x-auto border border-[#2a333e] rounded-md">
+    <div className="overflow-x-auto border border-[#2a333e] rounded-xl">
       <table className="w-full text-left border-collapse bg-[#181d26]">
         <thead>
           <tr className="bg-[#1f252f] text-xs uppercase text-gray-500 dark:text-gray-400 font-semibold border-b border-[#2a333e]">
@@ -40,7 +40,7 @@ const RulesTable: React.FC<RulesTableProps> = ({ rules, onDelete }) => {
                 </td>
                 <td className="p-[15px]">
                   {rule.action_deductible ? (
-                    <span className="text-green-600 text-xs font-bold bg-green-100 px-2 py-1 rounded">Yes</span>
+                    <span className="text-[#c6f56f] text-xs font-bold bg-[#c6f56f]/15 px-2.5 py-1 rounded-full">Yes</span>
                   ) : (
                     <span className="text-[#8b95a7] text-xs bg-[#1f252f] px-2 py-1 rounded">No</span>
                   )}

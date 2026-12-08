@@ -47,11 +47,11 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
         show: false,
       },
     },
-    colors: ["#37D80A", "#FD5812"], // Green for Income, Orange for Expenses
+    colors: ["#c6f56f", "#fd5812"], // Lime for Income, Orange for Expenses
     plotOptions: {
       bar: {
         columnWidth: "30%",
-        borderRadius: 4,
+        borderRadius: 6,
       },
     },
     grid: {
@@ -99,28 +99,23 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
       },
     },
     legend: {
-      show: true,
-      position: "top",
-      fontSize: "13px",
-      horizontalAlign: "right",
-      markers: {
-        size: 6,
-        shape: "circle",
-      },
+      show: false,
     },
   };
 
   return (
-    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
+    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-2xl border border-[#2a333e] h-full">
       <div className="flex items-center justify-between mb-[20px]">
-        <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
-          Income vs Expenses
-        </h5>
-        {/* Filter can be wired later */}
-        {/* <select className="bg-gray-50 border border-gray-100 text-gray-900 text-xs rounded-md focus:ring-purple-500 focus:border-purple-500 block p-2 dark:bg-[#1f252f] dark:border-[#1f252f] dark:placeholder-gray-400 dark:text-white">
-          <option>Last 6 Months</option>
-          <option>This Year</option>
-        </select> */}
+        <div>
+          <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
+            Income vs Expenses
+          </h5>
+          <p className="text-xs text-gray-500 mt-1">Monthly cash flow across your uploaded statements</p>
+        </div>
+        <div className="flex items-center gap-4 text-xs text-gray-400">
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#c6f56f]" />Income</span>
+          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-full bg-[#fd5812]" />Expenses</span>
+        </div>
       </div>
       
       <div className="-ml-[15px]">
@@ -134,8 +129,9 @@ const IncomeVsExpenses: React.FC<IncomeVsExpensesProps> = ({ data }) => {
           />
         ) : (
             <div className="h-[300px] flex flex-col items-center justify-center text-gray-400">
-                <span className="material-symbols-outlined !text-4xl mb-2">show_chart</span>
+                <span className="material-symbols-outlined !text-4xl mb-2 text-[#a585ff]">show_chart</span>
                 <span className="text-sm">No trend data available</span>
+                <span className="text-xs text-gray-500 mt-1">Upload a statement to see your cash flow.</span>
             </div>
         )}
       </div>

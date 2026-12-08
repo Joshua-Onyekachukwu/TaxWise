@@ -72,10 +72,11 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // Protect Dashboard and Onboarding routes
+  // Protect Dashboard, Onboarding and Admin routes
   if (
     request.nextUrl.pathname.startsWith('/dashboard') ||
-    request.nextUrl.pathname.startsWith('/onboarding')
+    request.nextUrl.pathname.startsWith('/onboarding') ||
+    request.nextUrl.pathname.startsWith('/admin')
   ) {
     if (!user) {
       return NextResponse.redirect(new URL('/auth/sign-in', request.url))

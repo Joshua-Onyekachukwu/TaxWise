@@ -97,11 +97,14 @@ const SpendingOverview: React.FC<SpendingOverviewProps> = ({ data }) => {
   };
 
   return (
-    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-xl border border-[#2a333e] h-full">
-      <div className="flex items-center justify-between mb-[20px]">
-        <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
-          Spending Breakdown
-        </h5>
+    <div className="bg-[#181d26] p-[20px] md:p-[25px] rounded-2xl border border-[#2a333e] h-full">
+      <div className="flex items-center justify-between mb-[10px]">
+        <div>
+          <h5 className="text-lg font-bold text-black dark:text-white !mb-0">
+            Spending Breakdown
+          </h5>
+          <p className="text-xs text-gray-500 mt-1">Top expense categories by share</p>
+        </div>
       </div>
       
       <div className="flex items-center justify-center min-h-[250px]">
